@@ -141,7 +141,6 @@ function schedule() {
 async function toggle() {
   const token = ++generation;
   running = !running;
-  el('drummerPicker').disabled = running;
   document.body.classList.toggle('playing',running);
   el('status').textContent = running ? 'Playing' : 'Stopped';
   updatePlayLabel();

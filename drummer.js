@@ -1,6 +1,5 @@
 const drummerAvatar = (() => {
   const dancers = [...document.querySelectorAll('.dancer')];
-  const picker = document.getElementById('drummerPicker');
   const contexts = dancers.map(dancer => dancer.querySelector('canvas').getContext('2d'));
   const drummers = [
     {name:'Mike Portnoy', hair:'long', beard:true, shirt:'#232530', trim:'#ab5bef', skin:'#dfad88'},
@@ -10,9 +9,6 @@ const drummerAvatar = (() => {
     {name:'Lars Ulrich', hair:'blond', shirt:'#383839', trim:'#87b852', skin:'#efc39e'},
     {name:'Gavin Harrison', hair:'cropped', glasses:true, shirt:'#303a48', trim:'#5887cf', skin:'#dca888'}
   ];
-  for (const drummer of drummers) picker.add(new Option(drummer.name,drummer.name));
-  try { picker.value = localStorage.getItem('drummerAvatar') || drummers[0].name; } catch {}
-  if (picker.selectedIndex < 0) picker.selectedIndex = 0;
   // Each key pose specifies torso offset, left/right hands, then left/right shoes.
   const poses = [
     // Headbang: throw both fists up, then fold forward into a low stance.
@@ -99,7 +95,9 @@ const drummerAvatar = (() => {
     ctx.restore();
   }
 
-  const pair=[picker.selectedIndex,(picker.selectedIndex+3)%drummers.length];
+  const first = Math.floor(Math.random()*drummers.length);
+  const offset = 1+Math.floor(Math.random()*(drummers.length-1));
+  const pair = [first,(first+offset)%drummers.length];
   const randomGap=()=>4+Math.floor(Math.random()*5);
   let nextSwap=randomGap(), nextSide=Math.floor(Math.random()*2), lastFrame='';
 
@@ -127,7 +125,6 @@ const drummerAvatar = (() => {
       pair[nextSide]=available[Math.floor(Math.random()*available.length)];
       nextSide=1-nextSide;
       nextSwap=Math.floor(quarters)+randomGap();
-      picker.selectedIndex=pair[0];
     }
     const moving=running && !reduced;
     if(moving) updatePhrases(quarters);
@@ -162,12 +159,6 @@ const drummerAvatar = (() => {
       paint(ctx,drummers[id],pose,motion);
     });
   }
-  picker.onchange=()=>{
-    pair[0]=picker.selectedIndex;
-    if(pair[1]===pair[0]) pair[1]=(pair[0]+3)%drummers.length;
-    try {localStorage.setItem('drummerAvatar',picker.value);} catch {}
-    draw();
-  };
   draw();
   return {draw};
 })();
