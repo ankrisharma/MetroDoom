@@ -147,6 +147,8 @@ main:has(#sampler:not([hidden])){grid-template-rows:minmax(0,1fr)}
 #padControls{padding:9px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:9px;background:transparent}#padControls label{display:grid;gap:2px}#padControls input,#padControls select{width:100%;min-width:0}
 @media(max-width:760px){.sample-workspace{grid-template-columns:1fr}.sample-bar{flex-wrap:wrap}#samplePads{min-height:250px}}
 
-button.meter-stage{grid-template-columns:auto auto;justify-content:center;column-gap:min(5vw,52px)}
-#drummerAvatar{width:min(36cqw,92cqh,384px);height:auto;image-rendering:pixelated}
-.meter-face{--diam:min(48cqw,114cqh,520px)}
+button.meter-stage{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.dancer{display:grid;justify-items:center;width:100%;min-width:0;gap:2px}
+.dancer canvas{width:min(100%,86cqh,288px);height:auto;image-rendering:pixelated}
+.dancer small{color:var(--dim);font:clamp(9px,1.3vw,13px) var(--mono)}
+.meter-face{--diam:min(43cqw,114cqh,520px)}
