@@ -1,0 +1,63 @@
+﻿<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Metrodoom | Metronome</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header><span class="brand"><b aria-hidden="true">Ⅲ</b> Metrodoom</span><nav aria-label="Instruments"><button data-mode="metronome" aria-pressed="true">Metronome</button><button data-mode="drums" aria-pressed="false">Drum machine</button><button data-mode="tuner" aria-pressed="false">Tuner</button><button data-mode="sampler" aria-pressed="false">Sampler</button></nav><button id="logout" title="Sign out"><span id="accountName"></span> · Sign out</button></header>
+<main>
+<div id="transport" class="transport" role="group" aria-label="Transport">
+<button id="play" aria-label="Start metronome" title="Start metronome (Space)">▶</button>
+<button id="tap" title="Tap tempo (T)">Tap</button>
+<div class="tempo"><button id="minus" aria-label="Decrease tempo">−</button><label><input id="number" type="number" min="30" max="300" value="120" aria-label="Tempo in beats per minute"> BPM</label><button id="plus" aria-label="Increase tempo">+</button></div>
+<input id="range" aria-label="Tempo slider" type="range" min="30" max="300" value="120"><div id="drumFiles" hidden><button id="saveArrangement">Save</button><button id="resetDrums" title="Clear hits from every bar">Reset</button><button id="browseArrangements">Arrangement library</button></div><span id="status">Stopped</span>
+</div>
+<section id="clickPanel" aria-label="Metronome">
+<div class="metro-tools"><div id="cyclePanel" class="toolbar"><label>Cycle<select id="beats"></select></label><label>Click<select id="sound"><option>Digital</option><option>Woodblock</option><option>Soft tick</option></select></label><button id="currentRhythm" aria-controls="presetLibrary" aria-expanded="false">Quarters</button>
+<div class="trainer"><label>Tempo trainer<select id="trainerMode"><option value="0">Off</option><option value="1">Increase</option><option value="-1">Decrease</option></select></label><label><input id="trainerStep" aria-label="BPM change every five seconds" type="number" min="1" max="270" step="1" value="1" disabled> BPM / 5 s</label><button id="openRoutine">Custom trainer</button><button id="browsePresets" aria-expanded="false" aria-controls="presetLibrary">Preset library</button></div></div>
+<section id="presetLibrary" aria-label="Preset library" hidden><div><h3>Rhythms</h3><div id="rhythms" role="group" aria-label="Metronome subdivision"></div></div><div><h3>Trainer routines</h3><div class="preset-items" id="libraryRoutines"></div></div></section></div>
+<ol id="routineTimeline" aria-label="Preset playback timeline" hidden></ol>
+<div class="meter-stage"><div class="meter-face" aria-hidden="true"><div class="scale"><i id="needle"></i></div><output id="tempo">120</output><small>BPM</small></div></div>
+<div id="pattern" aria-label="Beat accents" title="Click a beat to toggle its accent"></div>
+</section>
+<section id="drums" hidden aria-label="Drum sequencer"><div class="toolbar edit">
+<label>Length<select id="bars"></select></label><label>Meter<select id="meter"></select></label><label>Grid<select id="division"></select></label><label>Edit<select id="page"></select></label>
+<label>Stroke<select id="stroke"></select></label><label>Vel %<input id="velocity" type="number" value="80" min="1" max="100"></label><label>Flam ms<input id="gap" type="number" value="24" min="5" max="60"></label>
+<button id="openLibrary">+ Sounds</button></div>
+<div class="grid-frame"><div id="sequencer"></div></div>
+</section>
+<section id="tuner" hidden aria-label="Chromatic tuner">
+<div class="toolbar"><button id="listen">Start microphone</button><label>A4 reference <input id="reference" type="number" value="440" min="415" max="466" step="1"> Hz</label></div>
+<div class="tuner-face"><output id="note" aria-label="Detected note">—</output><output id="pitch">— Hz</output>
+<div class="tuning-scale" aria-hidden="true"><i id="pitchMarker" hidden></i></div>
+<div class="tuning-labels"><span>♭ Flat</span><output id="cents">— cents</output><span>Sharp ♯</span></div>
+<p id="micStatus" role="status">Microphone off</p></div></section>
+<section id="sampler" hidden aria-label="Sampler">
+<div class="toolbar sample-bar"><label>Kit <select id="sampleKits"></select></label><input id="kitName" aria-label="Kit name" maxlength="80" placeholder="Kit name" value="Studio kit"><button id="saveKit">Save kit</button><button id="stopPads">Stop all</button><output id="samplerMessage" role="status"></output></div>
+<div class="sample-workspace"><div id="samplePads" aria-label="Performance pads"></div>
+<section class="sample-editor"><h2 id="padTitle"></h2><canvas id="sampleWave" aria-label="Selected sample waveform"></canvas>
+<div class="sample-actions"><button id="importPad">Import audio</button><input type="file" accept="audio/*" id="padFile" hidden><button id="recordPad">Record mic</button><select id="padLibrary" aria-label="Load a drum recording"></select></div>
+<div id="padControls" class="toolbar"></div>
+<div class="sample-actions"><button id="zoomInPad" title="Zoom waveform in">Zoom +</button><button id="zoomOutPad" title="Zoom waveform out">Zoom −</button><button id="cropPad">Crop</button><button id="reversePad">Reverse</button><button id="normalizePad">Normalize</button><button id="copyPad">Copy</button><button id="pastePad">Paste</button><button id="slicePad">Slice to empty pads</button><button id="clearPad">Clear pad</button></div>
+</section></div></section></main>
+
+<dialog id="arrangements" aria-labelledby="arrangementTitle"><div class="dialog-head"><h2 id="arrangementTitle">Arrangement library</h2><form method="dialog"><button aria-label="Close">×</button></form></div>
+<form id="arrangementForm"><label>Arrangement name<input id="arrangementName" required maxlength="80" autocomplete="off"></label><button type="submit">Save</button></form>
+<div id="arrangementList"></div><output id="arrangementNotice" role="status"></output></dialog>
+<dialog id="library" aria-labelledby="libraryTitle"><div class="dialog-head"><h2 id="libraryTitle">Sound library</h2><form method="dialog"><button aria-label="Close sound library">×</button></form></div><div id="librarySounds"></div></dialog>
+<dialog id="routineDialog" aria-labelledby="routineTitle"><div class="dialog-head"><h2 id="routineTitle">Custom trainer</h2><form method="dialog"><button aria-label="Close trainer">×</button></form></div>
+<form id="routineForm"><div class="toolbar routine-fields"><label>Open preset<select id="routineList"></select></label><label>Name<input id="routineName" required maxlength="80" value="Tempo ladder"></label></div>
+<p>Set the length, meter and rhythm of each section. Tempo uses quarter-note BPM and moves from start to end across the section.</p>
+<div id="sections"></div><button type="button" id="addSection">+ Section</button>
+<div class="routine-actions"><output id="saveMessage" role="status"></output><button type="submit" value="save">Save preset</button><button type="submit" value="run">Start with count-in</button></div></form></dialog>
+<div id="syncWarning" role="alert" hidden><span id="syncText"></span> <button id="retrySave">Retry save</button></div>
+
+<script src="/account.js"></script></body></html>
+
+
+
+
+
+
+
+
+
+
+
