@@ -1,1 +1,1 @@
-{"name":"metrodoom","version":"1.0.0","private":true,"scripts":{"start":"node server.js"}}
+{"name":"metrodoom","version":"1.0.0","private":true,"scripts":{"start":"node server.js","build:ipad":"node build-static.js --ipad"},"dependencies":{"@capacitor/core":"^8.7.2","@capacitor/ios":"^8.7.2","pg":"^8.23.1"},"devDependencies":{"@capacitor/cli":"^8.7.2"}}

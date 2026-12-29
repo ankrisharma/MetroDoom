@@ -1,0 +1,28 @@
+name: iPad simulator build
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build:ipad
+      - run: npx cap sync ios
+      - name: Build and launch on an iPad
+        shell: bash
+        run: |
+          set -euo pipefail
+          export DEVELOPER_DIR="$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)/Contents/Developer"
+          xcodebuild -version
+          device=$(xcrun simctl list devices available -j | jq -er '[.devices[][] | select(.name | startswith("iPad"))][0].udid')
+          xcrun simctl boot "$device" || xcrun simctl bootstatus "$device" -b
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -destination "id=$device" -derivedDataPath "$RUNNER_TEMP/ipad" build
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" "$RUNNER_TEMP/ipad/Build/Products/Debug-iphonesimulator/App.app"
+          xcrun simctl launch "$device" com.metrodoom.practice

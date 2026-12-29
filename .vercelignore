@@ -1,0 +1,10 @@
+data/
+.git/
+.env*
+.vercel/
+node_modules/
+public/
+mobile-dist/
+ios/
+mobile/
+.github/

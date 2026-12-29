@@ -529,7 +529,7 @@ el('routineForm').onsubmit=async e=>{
   if (e.submitter?.value!=='run') {
     try {
       await accountStore.setItem(routineKey,JSON.stringify({...savedRoutines(),[name]:sections}));
-      listRoutines(name); refreshLibraryRoutines(); el('saveMessage').value='Saved to your account.';
+      listRoutines(name); refreshLibraryRoutines(); el('saveMessage').value=accountStore.saveMessage;
     } catch { el('saveMessage').value='Could not save on this device.'; }
     return;
   }
@@ -808,7 +808,7 @@ el('arrangementForm').onsubmit=async e=>{
     else entries[index]=entry;
     await accountStore.setItem(arrangementKey,JSON.stringify(entries));
     arrangementName=name;
-    el('arrangementNotice').value='Saved to your account.';
+    el('arrangementNotice').value=accountStore.saveMessage;
   } catch { el('arrangementNotice').value='Could not save on this device.'; }
 };
 

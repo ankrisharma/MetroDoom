@@ -1,0 +1,12 @@
+{
+  "framework": null,
+  "buildCommand": "node build-static.js",
+  "outputDirectory": "public",
+  "functions": {"api/entry.js": {"includeFiles":"{index.html,signin.html}"}},
+  "rewrites": [
+    {"source":"/","destination":"/api/entry?_route=/"},
+    {"source":"/signin","destination":"/api/entry?_route=/signin"},
+    {"source":"/signup","destination":"/api/entry?_route=/signup"},
+    {"source":"/api/:path*","destination":"/api/entry?_route=/api/:path*"}
+  ]
+}

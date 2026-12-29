@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
   const keys='1234qwerasdfzxcv';
   const storeKey='metrodoom.sampler-kits.v1';
   const blank=()=>({name:'',asset:'',start:0,end:100,mode:'One shot',pitch:0,pan:0,volume:80,attack:0,release:12,tone:18000,group:0,color:'Sage',reverse:false,boost:1});
@@ -20,11 +20,16 @@
   const ctx=()=>context??=new AudioContext();
   function bufferFor(asset) {
     if(!decoded.has(asset)){
-      const url=Object.values(voices).includes(asset)?'/samples/'+asset+'.wav':'/api/sampler/audio/'+asset;
       const task=(async()=>{
-        const response=await fetch(url);
-        if(!response.ok) throw Error('Sample could not be loaded.');
-        return ctx().decodeAudioData(await response.arrayBuffer());
+        const urls=Object.values(voices).includes(asset) ? ['/samples/'+asset+'.wav'] :
+          asset.split('.').map(id=>'/api/sampler/audio/'+id);
+        const parts=[];
+        for(const url of urls){
+          const response=await fetch(url);
+          if(!response.ok) throw Error('Sample could not be loaded.');
+          parts.push(await response.arrayBuffer());
+        }
+        return ctx().decodeAudioData(await new Blob(parts).arrayBuffer());
       })().catch(error=>{decoded.delete(asset);throw error;});
       decoded.set(asset,task);
     }
@@ -277,9 +282,14 @@
       for(const pad of snapshot){
         if(!pad.asset.startsWith('local-'))continue;
         if(!ids.has(pad.asset)){
-          const r=await fetch('/api/sampler/audio',{method:'POST',headers:{'Content-Type':'application/octet-stream','X-User-Id':String(activeUser.userId)},body:uploads.get(pad.asset)});
-          if(!r.ok)throw Error('Sample upload failed. Please retry.');
-          ids.set(pad.asset,(await r.json()).id);
+          const file=uploads.get(pad.asset),parts=[];
+          const chunkSize=3*1024*1024;
+          for(let offset=0;offset<file.size;offset+=chunkSize){
+            const r=await fetch('/api/sampler/audio',{method:'POST',headers:{'Content-Type':'application/octet-stream','X-User-Id':String(activeUser.userId)},body:file.slice(offset,offset+chunkSize)});
+            if(!r.ok)throw Error('Sample upload failed. Please retry.');
+            parts.push((await r.json()).id);
+          }
+          ids.set(pad.asset,parts.join('.'));
         }
         pad.asset=ids.get(pad.asset);
       }

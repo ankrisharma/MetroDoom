@@ -30,6 +30,7 @@ async function drainWrites() {
   } finally { writing=null; }
 }
 const accountStore={
+  saveMessage: 'Saved to your account.',
   getItem:key=>records.get(key)??null,
   setItem(key,value) {
     if(records.get(key)!==value) {records.set(key,value);pending.set(key,value);}
