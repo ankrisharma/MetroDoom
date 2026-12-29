@@ -13,7 +13,6 @@ const drummerAvatar = (() => {
   for (const drummer of drummers) picker.add(new Option(drummer.name,drummer.name));
   try { picker.value = localStorage.getItem('drummerAvatar') || drummers[0].name; } catch {}
   if (picker.selectedIndex < 0) picker.selectedIndex = 0;
-  const subdivision = document.getElementById('danceStep');
   // Each key pose specifies torso offset, left/right hands, then left/right shoes.
   const poses = [
     // Headbang: throw both fists up, then fold forward into a low stance.
@@ -104,8 +103,25 @@ const drummerAvatar = (() => {
   const randomGap=()=>4+Math.floor(Math.random()*5);
   let nextSwap=randomGap(), nextSide=Math.floor(Math.random()*2), lastFrame='';
 
+  // Steps per quarter note. Repeated entries weight the slower rhythms.
+  const rates = [1,1,1,1,1,2,2,2,3,4,4,6,8];
+  const moves = ['twerk','twerk','twerk','twerk','twerk','signature','signature','jump','flip','turn'];
+  const phrases = [null,null];
+  const pick = options => options[Math.floor(Math.random()*options.length)];
+
+  function updatePhrases(quarters) {
+    // Offset the right dancer's changes by two beats after the opening phrase.
+    const starts = [4*Math.floor(quarters/4), Math.max(0,4*Math.floor((quarters+2)/4)-2)];
+    const first = phrases[0] === null && Math.random()<0.5 ? 1 : 0;
+    for (const side of [first,1-first]) {
+      if (phrases[side]?.start === starts[side]) continue;
+      const otherMove = phrases[1-side]?.move;
+      phrases[side] = {start:starts[side],rate:pick(rates),move:pick(moves.filter(move=>move!==otherMove))};
+    }
+  }
+
   function draw(quarters=0,running=false,reduced=false) {
-    if(!running) nextSwap=randomGap();
+    if(!running) { nextSwap=randomGap(); phrases.fill(null); }
     if(running && quarters>=nextSwap){
       const available=drummers.map((_,id)=>id).filter(id=>!pair.includes(id));
       pair[nextSide]=available[Math.floor(Math.random()*available.length)];
@@ -113,29 +129,30 @@ const drummerAvatar = (() => {
       nextSwap=Math.floor(quarters)+randomGap();
       picker.selectedIndex=pair[0];
     }
-    const frame=running && !reduced ? Math.floor(quarters*Number(subdivision.value)*12) : -1;
+    const moving=running && !reduced;
+    if(moving) updatePhrases(quarters);
+    const frame=moving ? Math.floor(quarters*96) : -1;
     const key=pair.join('/')+'/'+frame;
     if(key===lastFrame) return;
     lastFrame=key;
     contexts.forEach((ctx,i)=>{
-      const id=pair[i], moving=frame>=0;
-      const step=moving?frame/12:0;
+      const id=pair[i], phrase=phrases[i];
+      const step=moving ? (quarters-phrase.start)*phrase.rate : 0;
       const mix=(1-Math.cos(Math.PI*step))/2;
       const [a,b]=poses[id];
       const pose=moving?a.map((v,j)=>Math.round(v+(b[j]-v)*mix)):idle.slice();
       const motion={lift:0,rotation:0,width:1,hip:0,back:false,
         blink:moving && (step+id)%4<0.25,grin:moving && (Math.floor(step/2)+id)%2===0};
-      // Alternate signature steps with a four-step feature move.
-      if(moving && (Math.floor(step/4)+id)%2===1){
+      if(moving && phrase.move !== 'signature'){
         const progress=(step%4)/4, arc=Math.sin(Math.PI*progress);
-        if(id===0 || id===3){
+        if(phrase.move==='twerk'){
           motion.hip=Math.round(5*Math.sin(step*Math.PI));
           pose[1]+=Math.round(4*mix);pose[3]=pose[5]=43;
-          motion.back=id===0;
-        } else if(id===1 || id===4){
+          motion.back=true;
+        } else if(phrase.move==='jump' || phrase.move==='flip'){
           motion.lift=Math.round(10*arc);
           pose[7]-=Math.round(8*arc);pose[9]-=Math.round(8*arc);
-          if(id===4) motion.rotation=2*Math.PI*progress;
+          if(phrase.move==='flip') motion.rotation=2*Math.PI*progress;
         } else {
           const turn=Math.cos(2*Math.PI*progress);
           motion.width=Math.sign(turn||1)*Math.max(0.22,Math.abs(turn));
