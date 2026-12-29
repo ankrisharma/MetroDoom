@@ -70,20 +70,14 @@ const drummerAvatar = (() => {
       paint(ctx,drummer,i ? -sway : sway,bounce);
     });
   }
-  function showPair() {
-    dancers.forEach((dancer,i) => {
-      dancer.querySelector('small').textContent = drummers[(picker.selectedIndex+i*3)%drummers.length].name;
-    });
-    draw();
-  }
   function advance() {
     picker.selectedIndex = (picker.selectedIndex+1)%drummers.length;
-    showPair();
+    draw();
   }
   picker.onchange = () => {
     try { localStorage.setItem('drummerAvatar',picker.value); } catch {}
-    showPair();
+    draw();
   };
-  showPair();
+  draw();
   return {draw,advance};
 })();

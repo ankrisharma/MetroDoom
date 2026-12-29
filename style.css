@@ -150,5 +150,4 @@ main:has(#sampler:not([hidden])){grid-template-rows:minmax(0,1fr)}
 button.meter-stage{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
 .dancer{display:grid;justify-items:center;width:100%;min-width:0;gap:2px}
 .dancer canvas{width:min(100%,86cqh,288px);height:auto;image-rendering:pixelated}
-.dancer small{color:var(--dim);font:clamp(9px,1.3vw,13px) var(--mono)}
 .meter-face{--diam:min(43cqw,114cqh,520px)}
