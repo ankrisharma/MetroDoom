@@ -13,61 +13,92 @@ const drummerAvatar = (() => {
   for (const drummer of drummers) picker.add(new Option(drummer.name,drummer.name));
   try { picker.value = localStorage.getItem('drummerAvatar') || drummers[0].name; } catch {}
   if (picker.selectedIndex < 0) picker.selectedIndex = 0;
-  let lastFrame = '';
-  function paint(ctx,d,sway,bounce) {
+  const subdivision = document.getElementById('danceStep');
+  // Each key pose specifies torso offset, left/right hands, then left/right shoes.
+  const poses = [
+    // Headbang: throw both fists up, then fold forward into a low stance.
+    [[0,-2,29,10,66,12,29,65,60,65],[3,5,37,39,60,38,30,65,63,65]],
+    // High-knee march with a counter-swing of the arms.
+    [[-2,0,34,38,61,18,35,65,55,52],[2,0,35,18,62,38,40,52,60,65]],
+    // Cross-step shuffle, arms crossing and opening.
+    [[-4,1,51,31,43,36,48,63,53,65],[4,-1,26,26,71,24,33,65,64,62]],
+    // Disco point: one hand on the hip, the other reaching diagonally.
+    [[-3,1,21,8,56,38,30,65,57,65],[3,2,40,38,73,7,37,65,65,65]],
+    // Heel kicks with low, wide swinging arms.
+    [[-3,1,23,32,64,43,36,65,73,52],[3,1,30,44,73,31,21,52,59,65]],
+    // Side glide with a bent-elbow wave traveling between the hands.
+    [[-6,2,24,20,56,33,27,65,48,61],[6,0,39,33,73,20,47,61,69,65]]
+  ];
+  const idle = [0,0,33,40,61,40,36,65,56,65];
+  const ink = '#191926', white = '#fbf1db';
+  function paint(ctx,d,pose) {
+    const [dx,dy,lx,ly,rx,ry,lf,lh,rf,rh] = pose;
     function box(x,y,w,h,color) {
-      ctx.fillStyle = color;
+      ctx.fillStyle=color;
       ctx.fillRect(Math.round(x),Math.round(y),w,h);
     }
-    function limb(x,y,endX,endY,size,color) {
-      const steps = Math.ceil(Math.max(Math.abs(endX-x),Math.abs(endY-y),1));
-      for (let i=0;i<=steps;i++) box(x+(endX-x)*i/steps,y+(endY-y)*i/steps,size,size,color);
+    function line(x,y,u,v,w,color) {
+      const n=Math.max(1,Math.ceil(Math.max(Math.abs(u-x),Math.abs(v-y))));
+      for(let i=0;i<=n;i++) box(x+(u-x)*i/n,y+(v-y)*i/n,w,w,color);
     }
     ctx.clearRect(0,0,96,74);
-    box(29,69,38,2,'#303534');
-    for (const side of [-1,1]) {
-      const kick = Math.max(0,side*sway);
-      const knee = 48+side*(9+kick);
-      const foot = 48+side*(12+kick*2);
-      limb(46+sway+side*5,42+bounce,knee,54-kick,5,'#535c70');
-      limb(knee,54-kick,foot,63-kick*2,4,'#40485a');
-      box(foot-2,64-kick*2,9,4,d.trim);
-      box(foot-2,68-kick*2,9,1,'#e0dbcf');
+    box(28,70,40,2,'#30343c');
+    for(const [side,x,y] of [[-1,lf,lh],[1,rf,rh]]) {
+      const hip=46+dx+side*5, knee=(hip+x)/2+side*3;
+      line(hip,44+dy,knee,53+dy,6,ink);
+      line(knee,53+dy,x,y,5,ink);
+      line(hip+1,45+dy,knee+1,54+dy,3,'#62677f');
+      line(knee+1,55+dy,x+1,y,2,'#464861');
+      box(x-2,y,9,4,d.trim);box(x,y,4,1,white);box(x-2,y+4,9,1,'#b9c1d0');
     }
-    ctx.save();
-    ctx.translate(sway,bounce);
-    const ink='#181b21', light='#ead89f';
-    const hair = d.hair==='blond' ? '#b89b68' : d.hair==='cropped' ? '#66656a' : '#463837';
-    box(38,6,19,19,hair);
-    box(40,9,15,14,d.skin);
-    box(41,6,13,4,hair);
-    if (['flow','long'].includes(d.hair)) {
-      box(36,12,4,d.beard?17:13,hair); box(54,12,4,14,hair);
+    for(const [side,x,y] of [[-1,lx,ly],[1,rx,ry]]) {
+      const shoulder=46+dx+side*8, elbow=(shoulder+x)/2+side*4;
+      line(shoulder,29+dy,elbow,32+dy,6,ink);
+      line(shoulder+1,30+dy,elbow+1,33+dy,4,d.shirt);
+      line(elbow,33+dy,x,y,4,ink);line(elbow+1,33+dy,x+1,y,3,d.skin);
+      box(x-1,y-1,5,4,d.skin);box(x,y-1,2,1,white);
     }
-    if (d.beard) {box(41,19,13,5,hair);box(46,23,5,3,hair);}
-    if (d.hair==='cap') {box(38,5,18,7,'#b44745');box(35,10,20,2,'#eb7663');}
-    box(42,14,d.glasses?12:2,2,ink);box(50,14,2,2,ink);
-    box(45,23,7,4,d.skin);
-    box(37,26,23,18,d.shirt);
-    if(d.jersey){ box(43,30,2,7,light);box(49,30,2,7,light); }
-    for (const side of [-1,1]) {
-      const lift = side*sway;
-      const elbow = 48+side*17;
-      limb(48+side*9,27,elbow,31-lift,5,d.shirt);
-      limb(elbow,31-lift,48+side*(20+Math.abs(lift)),28-lift*3,3,d.skin);
+    ctx.save();ctx.translate(dx,dy);
+    box(37,28,21,17,ink);box(39,27,18,17,d.shirt);
+    line(39,28,45,32,2,d.trim);line(53,28,47,32,2,d.trim);
+    box(39,42,17,2,d.trim);box(47,42,3,2,white);
+    box(41,35,2,5,'#677084');box(53,38,2,3,'#292a3a');
+    if(d.jersey){box(45,34,2,6,white);box(50,34,2,6,white);}
+    // Stepped silhouette, layered bangs, shaded cheeks and highlighted eyes.
+    const hair=d.hair==='blond'?'#be9459':d.glasses?'#636477':'#433449';
+    const shine=d.hair==='blond'?'#f0ce81':d.glasses?'#a0a4b0':'#805f6d';
+    box(35,8,24,15,ink);box(38,4,18,22,ink);box(41,2,12,2,ink);
+    box(37,7,20,15,hair);box(40,4,15,6,hair);
+    box(39,12,17,11,d.skin);box(41,22,13,3,d.skin);box(44,25,7,3,d.skin);
+    box(39,18,2,4,'#c68c80');box(53,20,3,2,'#c68c80');
+    for(const x of [40,49]){
+      box(x,14,6,2,ink);box(x,16,5,3,white);box(x+2,16,3,3,d.trim);box(x+3,16,2,2,ink);box(x+3,16,1,1,white);
     }
-    box(38,42,21,2,d.trim);
+    box(46,22,4,1,'#995e64');box(46,20,2,1,'#ce9183');
+    for(const [x,h] of [[37,5],[40,3],[44,6],[48,4],[52,2],[55,6]]) box(x,8,3,h,hair);
+    line(39,8,44,5,1,shine);box(47,5,5,1,shine);
+    if(d.hair==='long'||d.hair==='flow'){
+      const length=d.beard?17:12;
+      box(34,13,4,length,hair);box(55,13,4,length-2,hair);
+      line(35,17,33,20+length/2,1,shine);box(56,20,1,5,shine);
+    }
+    if(d.beard){box(40,22,3,3,hair);box(43,24,10,3,hair);box(46,27,5,2,hair);}
+    if(d.hair==='cap'){box(35,6,21,6,'#ad3549');box(39,4,13,3,'#d75257');box(31,10,25,2,'#f08a71');}
+    if(d.glasses){for(const x of [39,49]){box(x,14,7,1,ink);box(x,18,7,1,ink);box(x,15,1,3,ink);box(x+6,15,1,3,ink);}box(46,15,3,1,ink);}
     ctx.restore();
   }
-  function draw(phase=0, right=false, playing=false) {
-    const sway = playing ? Math.round(4*Math.cos(Math.PI*phase)*(right ? 1 : -1)) : 0;
-    const bounce = playing ? Math.round(3*Math.sin(Math.PI*phase)) : 0;
-    const key = [picker.selectedIndex,sway,bounce].join('/');
-    if (key === lastFrame) return;
-    lastFrame = key;
-    contexts.forEach((ctx,i) => {
-      const drummer = drummers[(picker.selectedIndex+i*3)%drummers.length];
-      paint(ctx,drummer,i ? -sway : sway,bounce);
+  let lastFrame='';
+  function draw(quarters=0,playing=false) {
+    const frame=playing?Math.floor(quarters*Number(subdivision.value)*12)%24:-1;
+    const key=picker.selectedIndex+'/'+frame;
+    if(key===lastFrame) return;
+    lastFrame=key;
+    const mix=(1-Math.cos(Math.PI*frame/12))/2;
+    contexts.forEach((ctx,i)=>{
+      const id=(picker.selectedIndex+i*3)%drummers.length;
+      const [a,b]=poses[id];
+      const pose=playing?a.map((v,j)=>Math.round(v+(b[j]-v)*mix)):idle;
+      paint(ctx,drummers[id],pose);
     });
   }
   function advance() {

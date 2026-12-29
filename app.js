@@ -92,7 +92,7 @@ function advanceTrainer(now) {
 const needle = el('needle');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const swings = [];
-let needleFrame = 0, nextAngle = -60;
+let needleFrame = 0, nextAngle = -60, nextQuarter = 0;
 
 function drawNeedle() {
   const stamp = context.getOutputTimestamp?.();
@@ -100,15 +100,16 @@ function drawNeedle() {
     ? stamp.contextTime + (performance.now() - stamp.performanceTime) / 1000
     : context.currentTime - (context.outputLatency || 0);
   while (swings.length > 1 && swings[1].start <= now) swings.shift();
-  const {start, duration, angle} = swings[0];
+  const {start, duration, angle, quarter, length} = swings[0];
   const phase = Math.max(0, Math.min(1, (now - start) / duration));
   const position = reducedMotion.matches ? angle : angle * Math.cos(Math.PI * phase);
-  drummerAvatar.draw(phase, angle > 0, now >= start && !reducedMotion.matches);
+  drummerAvatar.draw(quarter + phase * length, now >= start && !reducedMotion.matches);
   needle.style.transform = 'rotate(' + position + 'deg)';
   needleFrame = requestAnimationFrame(drawNeedle);
 }
-function scheduleSwing(start, duration) {
-  swings.push({start, duration, angle: nextAngle});
+function scheduleSwing(start, duration, length = 1) {
+  swings.push({start, duration, angle: nextAngle, quarter: nextQuarter, length});
+  nextQuarter += length;
   nextAngle = -nextAngle;
   if (!needleFrame) needleFrame = requestAnimationFrame(drawNeedle);
 }
@@ -140,7 +141,7 @@ function schedule() {
 async function toggle() {
   const token = ++generation;
   running = !running;
-  if (!drumMode) drummerAvatar.advance();
+  el('drummerPicker').disabled = running;
   document.body.classList.toggle('playing',running);
   el('status').textContent = running ? 'Playing' : 'Stopped';
   updatePlayLabel();
@@ -152,6 +153,7 @@ async function toggle() {
     needleFrame = 0;
     swings.length = 0;
     nextAngle = -60;
+    nextQuarter = 0;
     needle.style.removeProperty('transform');
     drummerAvatar.draw();
     outputBus?.disconnect();
@@ -184,13 +186,17 @@ function tap() {
   taps.push(now); taps = taps.slice(-6);
   if (taps.length > 1) setTempo(60000*(taps.length-1)/(now-taps[0]));
 }
-el('meterStage').onclick = toggle;
-el('play').onclick = toggle;
+function toggleTransport() {
+  if (running && !drumMode) drummerAvatar.advance();
+  toggle();
+}
+el('meterStage').onclick = toggleTransport;
+el('play').onclick = toggleTransport;
 el('tap').onclick = tap;
 document.addEventListener('keydown',e=>{
   if (instrument === 'tuner' || instrument === 'sampler') return;
   if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || ['INPUT','SELECT'].includes(e.target.tagName)) return;
-  if (e.code === 'Space' && e.target.tagName !== 'BUTTON') { e.preventDefault(); toggle(); }
+  if (e.code === 'Space' && e.target.tagName !== 'BUTTON') { e.preventDefault(); toggleTransport(); }
   if (e.key.toLowerCase() === 't') tap();
 });
 
@@ -649,7 +655,7 @@ function scheduleRoutine() {
     const progress=total===1 ? 0 : pulse/(total-1);
     const tempo=cue ? section.start : section.start+(section.end-section.start)*progress;
     const duration=60/tempo*4/section.unit;
-    scheduleSwing(nextTime, duration);
+    scheduleSwing(nextTime, duration, 4/section.unit);
     if (cue) cueTone(nextTime,beatInBar===0);
     else {
       // Integer ticks align note values and meter beats, even in odd meters.
