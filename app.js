@@ -44,8 +44,8 @@ function drawPattern() {
 drawPattern();
 function setTempo(value) {
   bpm = Math.max(30, Math.min(300, Math.round(value) || bpm));
-  document.body.style.setProperty('--beat',60/bpm+'s');
-  for (const id of ['tempo','number','range']) el(id).value = bpm;
+  el('tempo').textContent = bpm;
+  for (const id of ['number','range']) el(id).value = bpm;
 }
 el('range').oninput = e => setTempo(+e.target.value);
 el('number').onchange = e => setTempo(+e.target.value);
@@ -89,6 +89,28 @@ function advanceTrainer(now) {
   const delta = Number(el('trainerMode').value) * trainerStep * elapsedSteps;
   setTempo(Math.max(30, Math.min(300, bpm + delta)));
 }
+const needle = el('needle');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const swings = [];
+let needleFrame = 0, nextAngle = -60;
+
+function drawNeedle() {
+  const stamp = context.getOutputTimestamp?.();
+  const now = stamp?.performanceTime > 0
+    ? stamp.contextTime + (performance.now() - stamp.performanceTime) / 1000
+    : context.currentTime - (context.outputLatency || 0);
+  while (swings.length > 1 && swings[1].start <= now) swings.shift();
+  const {start, duration, angle} = swings[0];
+  const phase = Math.max(0, Math.min(1, (now - start) / duration));
+  const position = reducedMotion.matches ? angle : angle * Math.cos(Math.PI * phase);
+  needle.style.transform = 'rotate(' + position + 'deg)';
+  needleFrame = requestAnimationFrame(drawNeedle);
+}
+function scheduleSwing(start, duration) {
+  swings.push({start, duration, angle: nextAngle});
+  nextAngle = -nextAngle;
+  if (!needleFrame) needleFrame = requestAnimationFrame(drawNeedle);
+}
 function schedule() {
   if (routine) { scheduleRoutine(); return; }
   advanceTrainer(context.currentTime);
@@ -98,6 +120,7 @@ function schedule() {
     const duration = 60 / bpm / (drumMode ? loop.division : 1);
     if (drumMode) scheduleDrums(index,nextTime,duration);
     else {
+      scheduleSwing(nextTime, duration);
       for (let click = 0; click < clicksPerBeat; click++) {
         playClick(index, nextTime + duration * click / clicksPerBeat, click > 0);
       }
@@ -106,7 +129,6 @@ function schedule() {
       if (generation !== token) return;
       if (drumMode) showPlayhead(index);
       else {
-        el('needle').classList.toggle('right',!el('needle').classList.contains('right'));
         Array.from(pattern.children).forEach((b,i)=>b.classList.toggle('active',i===index));
       }
     }, Math.max(0,(nextTime-context.currentTime)*1000));
@@ -124,6 +146,11 @@ async function toggle() {
     if (routine) endRoutine();
     nextTrainerChange = Infinity;
     clearInterval(interval);
+    cancelAnimationFrame(needleFrame);
+    needleFrame = 0;
+    swings.length = 0;
+    nextAngle = -60;
+    needle.style.removeProperty('transform');
     outputBus?.disconnect();
     showPlayhead(-1);
     Array.from(pattern.children).forEach(b=>b.classList.remove('active'));
@@ -619,6 +646,7 @@ function scheduleRoutine() {
     const progress=total===1 ? 0 : pulse/(total-1);
     const tempo=cue ? section.start : section.start+(section.end-section.start)*progress;
     const duration=60/tempo*4/section.unit;
+    scheduleSwing(nextTime, duration);
     if (cue) cueTone(nextTime,beatInBar===0);
     else {
       // Integer ticks align note values and meter beats, even in odd meters.
@@ -637,7 +665,6 @@ function scheduleRoutine() {
       el('status').textContent=cue ? 'Count-in '+(beatInBar+1)+'/'+section.beats :
         'Section '+(index+1)+' · Bar '+bar+'/'+section.bars;
       [...el('rhythms').children].forEach((button,i)=>button.setAttribute('aria-pressed',rhythmPresets[i][1]===section.division));
-      el('needle').classList.toggle('right');
       [...pattern.children].forEach((pad,i)=>pad.classList.toggle('active',i===beatInBar));
     },Math.max(0,(nextTime-context.currentTime)*1000));
     nextTime+=duration;
