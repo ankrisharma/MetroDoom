@@ -103,6 +103,7 @@ function drawNeedle() {
   const {start, duration, angle} = swings[0];
   const phase = Math.max(0, Math.min(1, (now - start) / duration));
   const position = reducedMotion.matches ? angle : angle * Math.cos(Math.PI * phase);
+  drummerAvatar.draw(phase, angle > 0, now >= start && !reducedMotion.matches);
   needle.style.transform = 'rotate(' + position + 'deg)';
   needleFrame = requestAnimationFrame(drawNeedle);
 }
@@ -151,6 +152,7 @@ async function toggle() {
     swings.length = 0;
     nextAngle = -60;
     needle.style.removeProperty('transform');
+    drummerAvatar.draw();
     outputBus?.disconnect();
     showPlayhead(-1);
     Array.from(pattern.children).forEach(b=>b.classList.remove('active'));

@@ -5,7 +5,7 @@ const crypto = require('node:crypto');
 const { promisify } = require('node:util');
 const db = require('./database');
 const derive = promisify(crypto.scrypt);
-const assets = new Map(Object.entries({'/':'index.html','/signin':'signin.html','/signup':'signin.html','/signin.css':'signin.css','/signin.js':'signin.js','/style.css':'style.css','/app.js':'app.js','/sampler.js':'sampler.js','/account.js':'account.js'}));
+const assets = new Map(Object.entries({'/':'index.html','/signin':'signin.html','/signup':'signin.html','/signin.css':'signin.css','/signin.js':'signin.js','/style.css':'style.css','/drummer.js':'drummer.js','/app.js':'app.js','/sampler.js':'sampler.js','/account.js':'account.js'}));
 if (!process.env.VERCEL) for (const name of fs.readdirSync(path.join(__dirname,'samples'))) {
   if (/^[a-z-]+\.wav$/.test(name)) assets.set('/samples/'+name,path.join('samples',name));
 }

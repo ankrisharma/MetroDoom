@@ -146,3 +146,7 @@ main:has(#sampler:not([hidden])){grid-template-rows:minmax(0,1fr)}
 .sample-editor{min-width:0}.sample-editor h2{font-size:18px;margin:0 0 10px}#sampleWave{display:block;width:100%;height:clamp(72px,16vh,160px);background:#1c2221;border:1px solid var(--edge)}.sample-actions{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}.sample-actions button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
 #padControls{padding:9px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:9px;background:transparent}#padControls label{display:grid;gap:2px}#padControls input,#padControls select{width:100%;min-width:0}
 @media(max-width:760px){.sample-workspace{grid-template-columns:1fr}.sample-bar{flex-wrap:wrap}#samplePads{min-height:250px}}
+
+button.meter-stage{grid-template-columns:auto auto;justify-content:center;column-gap:min(5vw,52px)}
+#drummerAvatar{width:min(36cqw,92cqh,384px);height:auto;image-rendering:pixelated}
+.meter-face{--diam:min(48cqw,114cqh,520px)}
