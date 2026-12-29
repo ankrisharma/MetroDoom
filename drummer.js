@@ -31,7 +31,7 @@ const drummerAvatar = (() => {
   ];
   const idle = [0,0,33,40,61,40,36,65,56,65];
   const ink = '#191926', white = '#fbf1db';
-  function paint(ctx,d,pose) {
+  function paint(ctx,d,pose,motion) {
     const [dx,dy,lx,ly,rx,ry,lf,lh,rf,rh] = pose;
     function box(x,y,w,h,color) {
       ctx.fillStyle=color;
@@ -41,10 +41,14 @@ const drummerAvatar = (() => {
       const n=Math.max(1,Math.ceil(Math.max(Math.abs(u-x),Math.abs(v-y))));
       for(let i=0;i<=n;i++) box(x+(u-x)*i/n,y+(v-y)*i/n,w,w,color);
     }
-    ctx.clearRect(0,0,96,74);
-    box(28,70,40,2,'#30343c');
+    ctx.clearRect(0,0,96,96);
+    ctx.save();
+    ctx.translate(48,49-motion.lift);
+    ctx.rotate(motion.rotation);
+    ctx.scale(motion.width,1);
+    ctx.translate(-48,-37);
     for(const [side,x,y] of [[-1,lf,lh],[1,rf,rh]]) {
-      const hip=46+dx+side*5, knee=(hip+x)/2+side*3;
+      const hip=46+dx+side*5+motion.hip, knee=(hip+x)/2+side*3;
       line(hip,44+dy,knee,53+dy,6,ink);
       line(knee,53+dy,x,y,5,ink);
       line(hip+1,45+dy,knee+1,54+dy,3,'#62677f');
@@ -61,7 +65,7 @@ const drummerAvatar = (() => {
     ctx.save();ctx.translate(dx,dy);
     box(37,28,21,17,ink);box(39,27,18,17,d.shirt);
     line(39,28,45,32,2,d.trim);line(53,28,47,32,2,d.trim);
-    box(39,42,17,2,d.trim);box(47,42,3,2,white);
+    box(38+motion.hip,40,19,4,d.shirt);box(39+motion.hip,42,17,2,d.trim);box(47,42,3,2,white);
     box(41,35,2,5,'#677084');box(53,38,2,3,'#292a3a');
     if(d.jersey){box(45,34,2,6,white);box(50,34,2,6,white);}
     // Stepped silhouette, layered bangs, shaded cheeks and highlighted eyes.
@@ -72,9 +76,11 @@ const drummerAvatar = (() => {
     box(39,12,17,11,d.skin);box(41,22,13,3,d.skin);box(44,25,7,3,d.skin);
     box(39,18,2,4,'#c68c80');box(53,20,3,2,'#c68c80');
     for(const x of [40,49]){
+      if(motion.blink){box(x,16,5,1,ink);box(x+1,15,3,1,ink);continue;}
       box(x,14,6,2,ink);box(x,16,5,3,white);box(x+2,16,3,3,d.trim);box(x+3,16,2,2,ink);box(x+3,16,1,1,white);
     }
-    box(46,22,4,1,'#995e64');box(46,20,2,1,'#ce9183');
+    if(motion.grin){box(44,21,7,2,ink);box(45,21,5,1,white);box(46,23,3,1,'#cc7880');}
+    else box(46,22,4,1,'#995e64');box(46,20,2,1,'#ce9183');
     for(const [x,h] of [[37,5],[40,3],[44,6],[48,4],[52,2],[55,6]]) box(x,8,3,h,hair);
     line(39,8,44,5,1,shine);box(47,5,5,1,shine);
     if(d.hair==='long'||d.hair==='flow'){
@@ -85,30 +91,66 @@ const drummerAvatar = (() => {
     if(d.beard){box(40,22,3,3,hair);box(43,24,10,3,hair);box(46,27,5,2,hair);}
     if(d.hair==='cap'){box(35,6,21,6,'#ad3549');box(39,4,13,3,'#d75257');box(31,10,25,2,'#f08a71');}
     if(d.glasses){for(const x of [39,49]){box(x,14,7,1,ink);box(x,18,7,1,ink);box(x,15,1,3,ink);box(x+6,15,1,3,ink);}box(46,15,3,1,ink);}
+    if(motion.back){
+      box(38,10,19,13,hair);box(40,22,15,3,hair);
+      line(41,11,42,20,1,shine);line(52,13,50,22,1,shine);
+      box(40,28,15,12,d.shirt);box(44,29,8,1,d.trim);
+    }
+    ctx.restore();
     ctx.restore();
   }
-  let lastFrame='';
-  function draw(quarters=0,playing=false) {
-    const frame=playing?Math.floor(quarters*Number(subdivision.value)*12)%24:-1;
-    const key=picker.selectedIndex+'/'+frame;
+
+  const pair=[picker.selectedIndex,(picker.selectedIndex+3)%drummers.length];
+  const randomGap=()=>4+Math.floor(Math.random()*5);
+  let nextSwap=randomGap(), nextSide=Math.floor(Math.random()*2), lastFrame='';
+
+  function draw(quarters=0,running=false,reduced=false) {
+    if(!running) nextSwap=randomGap();
+    if(running && quarters>=nextSwap){
+      const available=drummers.map((_,id)=>id).filter(id=>!pair.includes(id));
+      pair[nextSide]=available[Math.floor(Math.random()*available.length)];
+      nextSide=1-nextSide;
+      nextSwap=Math.floor(quarters)+randomGap();
+      picker.selectedIndex=pair[0];
+    }
+    const frame=running && !reduced ? Math.floor(quarters*Number(subdivision.value)*12) : -1;
+    const key=pair.join('/')+'/'+frame;
     if(key===lastFrame) return;
     lastFrame=key;
-    const mix=(1-Math.cos(Math.PI*frame/12))/2;
     contexts.forEach((ctx,i)=>{
-      const id=(picker.selectedIndex+i*3)%drummers.length;
+      const id=pair[i], moving=frame>=0;
+      const step=moving?frame/12:0;
+      const mix=(1-Math.cos(Math.PI*step))/2;
       const [a,b]=poses[id];
-      const pose=playing?a.map((v,j)=>Math.round(v+(b[j]-v)*mix)):idle;
-      paint(ctx,drummers[id],pose);
+      const pose=moving?a.map((v,j)=>Math.round(v+(b[j]-v)*mix)):idle.slice();
+      const motion={lift:0,rotation:0,width:1,hip:0,back:false,
+        blink:moving && (step+id)%4<0.25,grin:moving && (Math.floor(step/2)+id)%2===0};
+      // Alternate signature steps with a four-step feature move.
+      if(moving && (Math.floor(step/4)+id)%2===1){
+        const progress=(step%4)/4, arc=Math.sin(Math.PI*progress);
+        if(id===0 || id===3){
+          motion.hip=Math.round(5*Math.sin(step*Math.PI));
+          pose[1]+=Math.round(4*mix);pose[3]=pose[5]=43;
+          motion.back=id===0;
+        } else if(id===1 || id===4){
+          motion.lift=Math.round(10*arc);
+          pose[7]-=Math.round(8*arc);pose[9]-=Math.round(8*arc);
+          if(id===4) motion.rotation=2*Math.PI*progress;
+        } else {
+          const turn=Math.cos(2*Math.PI*progress);
+          motion.width=Math.sign(turn||1)*Math.max(0.22,Math.abs(turn));
+          motion.back=turn<0;
+        }
+      }
+      paint(ctx,drummers[id],pose,motion);
     });
   }
-  function advance() {
-    picker.selectedIndex = (picker.selectedIndex+1)%drummers.length;
-    draw();
-  }
-  picker.onchange = () => {
-    try { localStorage.setItem('drummerAvatar',picker.value); } catch {}
+  picker.onchange=()=>{
+    pair[0]=picker.selectedIndex;
+    if(pair[1]===pair[0]) pair[1]=(pair[0]+3)%drummers.length;
+    try {localStorage.setItem('drummerAvatar',picker.value);} catch {}
     draw();
   };
   draw();
-  return {draw,advance};
+  return {draw};
 })();

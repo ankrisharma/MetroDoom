@@ -103,7 +103,7 @@ function drawNeedle() {
   const {start, duration, angle, quarter, length} = swings[0];
   const phase = Math.max(0, Math.min(1, (now - start) / duration));
   const position = reducedMotion.matches ? angle : angle * Math.cos(Math.PI * phase);
-  drummerAvatar.draw(quarter + phase * length, now >= start && !reducedMotion.matches);
+  drummerAvatar.draw(quarter + phase * length, now >= start, reducedMotion.matches);
   needle.style.transform = 'rotate(' + position + 'deg)';
   needleFrame = requestAnimationFrame(drawNeedle);
 }
@@ -186,17 +186,13 @@ function tap() {
   taps.push(now); taps = taps.slice(-6);
   if (taps.length > 1) setTempo(60000*(taps.length-1)/(now-taps[0]));
 }
-function toggleTransport() {
-  if (running && !drumMode) drummerAvatar.advance();
-  toggle();
-}
-el('meterStage').onclick = toggleTransport;
-el('play').onclick = toggleTransport;
+el('meterStage').onclick = toggle;
+el('play').onclick = toggle;
 el('tap').onclick = tap;
 document.addEventListener('keydown',e=>{
   if (instrument === 'tuner' || instrument === 'sampler') return;
   if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || ['INPUT','SELECT'].includes(e.target.tagName)) return;
-  if (e.code === 'Space' && e.target.tagName !== 'BUTTON') { e.preventDefault(); toggleTransport(); }
+  if (e.code === 'Space' && e.target.tagName !== 'BUTTON') { e.preventDefault(); toggle(); }
   if (e.key.toLowerCase() === 't') tap();
 });
 
