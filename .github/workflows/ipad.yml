@@ -1,5 +1,9 @@
 name: iPad simulator build
-on: [pull_request, workflow_dispatch]
+on:
+  push:
+    branches: [ipad/initial-build]
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
