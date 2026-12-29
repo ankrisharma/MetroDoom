@@ -10,7 +10,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}.transport,.toolbar{
 .toolbar{gap:12px;flex-wrap:wrap;background:#191b1d}.toolbar label{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--dim)}select,.toolbar input{padding:4px;color:var(--ink);font-size:12px}.toolbar input{width:6ch}#openLibrary{margin-left:auto}.toolbar button{font-size:12px}
 #clickPanel,#drums{flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr)}#clickPanel{grid-template-rows:auto minmax(0,1fr) auto}
 .meter-face{align-self:center;justify-self:center;display:grid;justify-items:center;gap:2px;--diam:min(55vw,42vh,360px)}
-.scale{position:relative;width:var(--diam);height:calc(var(--diam)/2);overflow:hidden}.scale:before{content:"";position:absolute;inset:0 0 -100%;border-radius:50%;background:repeating-conic-gradient(from -90deg,#727975 0deg 1deg,transparent 1deg 6deg);mask:radial-gradient(circle,transparent 64%,black 65%)}#needle{position:absolute;left:50%;bottom:0;width:2px;height:92%;background:var(--accent);transform-origin:bottom;transform:rotate(-42deg);transition:transform var(--beat,.5s) ease-in-out}.playing #needle.right{transform:rotate(42deg)}
+.scale{position:relative;width:var(--diam);height:calc(var(--diam)/2);overflow:hidden}.scale:before{content:"";position:absolute;inset:0 0 -100%;border-radius:50%;background:repeating-conic-gradient(from -90deg,#727975 0deg 1deg,transparent 1deg 6deg);mask:radial-gradient(circle,transparent 64%,black 65%)}#needle{position:absolute;left:calc(50% - 1px);bottom:1px;width:2px;height:100%;background:var(--accent);transform-origin:bottom;transform:rotate(-90deg);transition:transform var(--beat,.5s) ease-in-out}.playing #needle.right{transform:rotate(90deg)}
 #tempo{font:500 clamp(48px,10vh,96px)/1 var(--mono);letter-spacing:-.08em;color:#e3e7de}.meter-face small{font:11px var(--mono);color:var(--dim);letter-spacing:.12em}
 #pattern{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));gap:4px;margin:12px clamp(10px,5vw,90px) clamp(12px,5vh,48px)}#pattern button{height:clamp(36px,9vh,78px);font:16px var(--mono);padding:0;border-radius:2px}#pattern [aria-pressed=true]{background:#3c4633;border-color:#768966;color:#d6e8bf}#pattern .active{box-shadow:inset 0 -4px var(--accent)}
 .grid-frame{min-height:0;container-type:size;padding:0 5px 5px}.grid-frame,#sequencer{background:#17191b}
@@ -37,7 +37,7 @@ main{display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0}
 #sequencer button[aria-pressed=true]{background:#b5cd99;box-shadow:inset 0 -3px #83996c}
 #sequencer button[data-stroke=Ghost]{background:#64725a}
 #sequencer button[data-stroke=Accent]{background:#d6edb7}
-.meter-stage{container-type:size;display:grid;place-items:center;min-height:0}
+button.meter-stage{background:transparent;border:0;padding:0;cursor:pointer;container-type:size;display:grid;place-items:center;min-height:0}
 .meter-face{--diam:min(68cqw,114cqh,520px);gap:0}
 #tempo{font-size:min(94px,27cqh,20cqw)}
 .meter-face small{font-size:min(13px,8cqh)}

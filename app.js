@@ -154,6 +154,7 @@ function tap() {
   taps.push(now); taps = taps.slice(-6);
   if (taps.length > 1) setTempo(60000*(taps.length-1)/(now-taps[0]));
 }
+el('meterStage').onclick = toggle;
 el('play').onclick = toggle;
 el('tap').onclick = tap;
 document.addEventListener('keydown',e=>{
@@ -166,6 +167,7 @@ document.addEventListener('keydown',e=>{
 let drumMode = false, outputBus;
 function updatePlayLabel() {
   const label = (running ? 'Stop ' : 'Start ') + (drumMode ? 'loop' : 'metronome');
+  el('meterStage').setAttribute('aria-label', running ? 'Pause metronome' : 'Start metronome');
   el('play').textContent = running ? '■' : '▶';
   el('play').setAttribute('aria-label',label);
   el('play').title = label + ' (Space)';
