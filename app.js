@@ -203,8 +203,9 @@ function updatePlayLabel() {
   el('play').setAttribute('aria-label',label);
   el('play').title = label + ' (Space)';
 }
-let instrument = 'metronome';
+let instrument = 'metronome', samplerGridOpen=false;
 function selectMode(mode) {
+  if (samplerGridOpen) closeSamplerGrid();
   if (mode === instrument) return;
   if (running) toggle();
   if (instrument === 'tuner') stopListening();
@@ -294,8 +295,7 @@ const saveKey = 'metrodoom.pattern.v2';
 function readSaved(key) {
   try { return JSON.parse(accountStore.getItem(key)); } catch { return null; }
 }
-function loadLoop() {
-  const saved = readSaved(saveKey);
+function loadLoop(saved) {
   if (saved && Array.isArray(saved.tracks) && saved.tracks.length && divisions[saved.division]
       && Number.isInteger(saved.bars) && saved.bars>=1 && saved.bars<=8
       && Number.isInteger(saved.beats) && saved.beats>=1 && saved.beats<=30
@@ -311,7 +311,13 @@ function loadLoop() {
   });
   return {bars:1,beats:4,division:4,tracks};
 }
-const loop = loadLoop();
+const samplerGridKey='metrodoom.sampler-grid.v1';
+const savedPattern=readSaved(saveKey);
+const legacyMapped=savedPattern?.tracks?.length && savedPattern.tracks.every(t=>t.sample?.asset);
+const drumLoop=loadLoop(legacyMapped ? null : savedPattern);
+const samplerLoop=readSaved(samplerGridKey) || (legacyMapped ? savedPattern : {bars:1,beats:4,division:4,tracks:[]});
+if(legacyMapped) accountStore.setItem(samplerGridKey,JSON.stringify(samplerLoop));
+let loop=drumLoop;
 const starterKit = ['Kick','Snare','High tom','Mid tom','Low tom','Crash','Dark crash','Ride','Open hat','Closed hat'];
 function soundName(voice) {
   return voice === 'Crash' ? 'Bright crash' : voice;
@@ -336,7 +342,7 @@ if (!loop.starterKitInitialized) {
 let page = 0, stepLabels = [];
 const stepsPerBar = () => loop.beats * loop.division;
 function saveLoop() {
-  try { accountStore.setItem(saveKey,JSON.stringify(loop)); } catch {}
+  try { accountStore.setItem(samplerGridOpen?samplerGridKey:saveKey,JSON.stringify(loop)); } catch {}
 }
 function options(select,entries,value) {
   select.replaceChildren();
@@ -807,6 +813,36 @@ window.addEventListener('pagehide',()=>{if(micContext)stopListening();});
 
 const arrangementKey = 'metrodoom.drum-arrangements.v1';
 let arrangementName = '';
+let drumArrangementName='', drumPage=0, samplerArrangementName='';
+function displayLoop(){
+  for(const [id,value] of [['bars',loop.bars],['meter',loop.beats],['division',loop.division]]) el(id).value=value;
+  refreshGrid();
+}
+function openSamplerGrid(){
+  if(instrument!=='sampler' || samplerGridOpen)return;
+  document.dispatchEvent(new Event('samplerleave'));
+  drumArrangementName=arrangementName;drumPage=page;
+  samplerGridOpen=true;drumMode=true;loop=samplerLoop;page=0;arrangementName=samplerArrangementName;
+  const panel=el('sampler');
+  panel.classList.add('mapped');
+  panel.append(el('transport'),el('drums'));
+  for(const id of ['backSampler','transport','drumFiles','drums'])el(id).hidden=false;
+  el('openLibrary').hidden=true;
+  document.body.classList.add('drum-mode');
+  displayLoop();updatePlayLabel();el('backSampler').focus();
+}
+function closeSamplerGrid(){
+  if(!samplerGridOpen)return;
+  if(running)toggle();
+  samplerArrangementName=arrangementName;
+  samplerGridOpen=false;drumMode=false;loop=drumLoop;page=drumPage;arrangementName=drumArrangementName;
+  el('clickPanel').before(el('transport'));el('tuner').before(el('drums'));
+  for(const id of ['backSampler','transport','drumFiles','drums'])el(id).hidden=true;
+  el('openLibrary').hidden=false;el('sampler').classList.remove('mapped');
+  document.body.classList.remove('drum-mode');displayLoop();updatePlayLabel();el('mapPads').focus();
+}
+el('backSampler').onclick=closeSamplerGrid;
+const isSamplerArrangement=entry=>entry.loop.tracks.length>0 && entry.loop.tracks.every(t=>t.sample?.asset);
 function loadArrangement(entry) {
   if (!drumMode) return;
   const wasPlaying = running;
@@ -832,7 +868,7 @@ function openArrangements(saving) {
   el('arrangementName').value=arrangementName;
   if (!saving) {
     const entries=readSaved(arrangementKey) || [];
-    for (const entry of entries) {
+    for (const entry of entries.filter(entry=>isSamplerArrangement(entry)===samplerGridOpen)) {
       const button=document.createElement('button');
       const detail=document.createElement('small');
       detail.textContent=entry.bpm+' BPM · '+entry.loop.bars+(entry.loop.bars===1?' bar':' bars')+' · '+entry.loop.beats+'/4';
@@ -840,7 +876,7 @@ function openArrangements(saving) {
       button.onclick=()=>loadArrangement(entry);
       list.append(button);
     }
-    if (!entries.length) list.textContent='No saved arrangements yet. Use Save in the drum transport.';
+    if (!list.children.length) list.textContent='No saved arrangements yet. Use Save in the drum transport.';
   }
   el('arrangements').showModal();
   if (saving) el('arrangementName').select();
@@ -855,7 +891,7 @@ el('arrangementForm').onsubmit=async e=>{
   try {
     const entries=readSaved(arrangementKey) || [];
     const entry={name,bpm,loop};
-    const index=entries.findIndex(saved=>saved.name===name);
+    const index=entries.findIndex(saved=>saved.name===name && isSamplerArrangement(saved)===samplerGridOpen);
     if (index<0) entries.push(entry);
     else entries[index]=entry;
     await accountStore.setItem(arrangementKey,JSON.stringify(entries));

@@ -89,7 +89,11 @@
       button.disabled=busy || recording;
       button.style.setProperty('--pad-color',pads[i].asset?'var(--accent)':'#59615c');
     });
-    el('mapPads').disabled=el('saveKit').disabled=busy||recording||!pads.some(p=>p.asset);
+    const hasPads=pads.some(p=>p.asset);
+    el('saveKit').disabled=busy||recording||!hasPads;
+    el('mapPads').disabled=busy||recording||(!hasPads&&!samplerLoop.tracks.length);
+    el('mapPads').textContent=hasPads?'Map pads to grid':'Open sampler grid';
+
     const c=wave.getContext('2d'),w=wave.width=Math.max(1,Math.round(wave.clientWidth*devicePixelRatio)),h=wave.height=Math.max(1,Math.round(wave.clientHeight*devicePixelRatio));
     c.fillStyle='#62705e';c.fillRect(0,h/2,w,1);
     if(!audio)return;
@@ -215,7 +219,7 @@
     options(el('sampleKits'),[['','New kit'],...library().map(k=>[k.name,k.name])],value);
   }
   function leave(){
-    viewVersion++;cancelRecording();
+    viewVersion++;kitVersion++;cancelRecording();say('');
     for(const source of playing)source.stop();
     playing.clear();
   }
@@ -239,12 +243,14 @@
       for(const p of snapshot)if(p.asset)p.asset=await samplerAudio.persist(p.asset);
       if(version!==kitVersion || instrument!=='sampler')return;
       if(map){
-        loop.tracks=snapshot.flatMap((p,i)=>{
+        if(snapshot.some(p=>p.asset)) samplerLoop.tracks=snapshot.flatMap((p,i)=>{
           if(!p.asset)return [];
-          const previous=loop.tracks.find(t=>t.sample?.pad===i);
+          const previous=samplerLoop.tracks.find(t=>t.sample?.pad===i);
           return [{...makeTrack('Pad '+(i+1)+' · '+p.name),hits:previous?.hits||{},sample:{...p,pad:i}}];
         });
-        arrangementName=name;page=0;refreshGrid();saveLoop();selectMode('drums');
+        samplerArrangementName=name||samplerArrangementName;
+        await accountStore.setItem(samplerGridKey,JSON.stringify(samplerLoop));
+        if(version===kitVersion && instrument==='sampler'){say('');openSamplerGrid();}
       }else{
         const kits=library().filter(k=>k.name!==name);
         kits.push({name,pads:snapshot});await accountStore.setItem(storeKey,JSON.stringify(kits));
@@ -252,6 +258,15 @@
       }
     }catch(error){report(error);}finally{busy=false;render();}
   }
+  el('resetSampler').onclick=()=>{
+    if(!confirm('Clear the current pads, recording and sampler grid? Saved kits and arrangements will remain available.'))return;
+    el('sampleKits').value='';
+    el('sampleKits').dispatchEvent(new Event('change'));
+    Object.assign(samplerLoop,{bars:1,beats:4,division:4,tracks:[]});
+    samplerArrangementName='';
+    Promise.resolve(accountStore.setItem(samplerGridKey,JSON.stringify(samplerLoop))).catch(report);
+    render();say('');
+  };
   el('saveKit').onclick=()=>commit(false);
   el('mapPads').onclick=()=>commit(true);
   document.addEventListener('samplerleave',leave);window.addEventListener('pagehide',leave);

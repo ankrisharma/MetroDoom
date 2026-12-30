@@ -10,7 +10,7 @@ if (!process.env.VERCEL) for (const name of fs.readdirSync(path.join(__dirname,'
   if (/^[a-z-]+\.wav$/.test(name)) assets.set('/samples/'+name,path.join('samples',name));
 }
 const types = {'.wav':'audio/wav','.html':'text/html','.css':'text/css','.js':'text/javascript'};
-const keys = new Set(['pattern.v1','pattern.v2','drum-arrangements.v1','routines.v1','instrument','settings.v1','sampler-kits.v1'].map(k=>'metrodoom.'+k));
+const keys = new Set(['pattern.v1','pattern.v2','drum-arrangements.v1','routines.v1','instrument','settings.v1','sampler-kits.v1','sampler-grid.v1'].map(k=>'metrodoom.'+k));
 const ttl = 30*86400;
 
 function fail(status,message) { throw Object.assign(new Error(message),{status}); }

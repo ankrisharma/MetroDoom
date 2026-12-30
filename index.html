@@ -29,8 +29,8 @@
 <svg class="pitch-wave" viewBox="0 0 640 110" preserveAspectRatio="none" aria-hidden="true"><path class="wave-axis" d="M0 55H640"/><path id="pitchWave"/></svg>
 <output id="cents">? cents</output>
 <p id="micStatus" role="status">Microphone off</p></div></section>
-<section id="sampler" hidden aria-label="Sampler">
-<div class="toolbar sample-bar"><button id="recordPad">Record mic</button><label>Kit <select id="sampleKits"></select></label><input id="kitName" aria-label="Kit name" maxlength="80" placeholder="Kit name"><button id="saveKit">Save kit</button><button id="mapPads">Map pads to drum grid</button><output id="samplerMessage" role="status"></output></div>
+<section id="sampler" hidden aria-label="Sampler"><button id="backSampler" hidden>&larr; Back to sampler</button>
+<div class="toolbar sample-bar"><button id="recordPad">Record mic</button><label>Kit <select id="sampleKits"></select></label><input id="kitName" aria-label="Kit name" maxlength="80" placeholder="Kit name"><button id="saveKit">Save kit</button><button id="mapPads">Map pads to grid</button><button id="resetSampler">Reset sampler</button><output id="samplerMessage" role="status"></output></div>
 <div class="sample-workspace"><div id="samplePads" aria-label="Sample pads"></div>
 <section class="sample-editor"><h2 id="editorTitle">Pad recordings</h2><p>Record a take, then trim it and drag the clip onto a pad.</p>
 <div id="waveEditor" hidden><p>Drag either edge to trim. Drag the selected clip onto another pad to copy the crop.</p>
