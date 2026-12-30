@@ -359,12 +359,18 @@ function numberValue(input,min,max,fallback) {
   input.value = Math.max(min,Math.min(max,value));
   return Number(input.value);
 }
+function gridVoice(track){
+  if(!track.sample)return track.voice;
+  const {pad,name,autoTake}=track.sample;
+  if(autoTake ?? /^Take [1-9][0-9]*$/.test(name))return 'Pad '+(pad+1);
+  return track.voice;
+}
 function showPad(pad,track,key,step) {
   const hit = track.hits[key];
   pad.textContent = hit && hit.type !== 'Normal' ? strokes[hit.type].mark : '';
   pad.dataset.stroke = hit?.type || '';
   pad.setAttribute('aria-pressed',Boolean(hit));
-  pad.title = track.voice + ', step ' + (step+1) + (hit ? ', ' + hit.type + ', velocity ' + hit.velocity + '%' : ', empty');
+  pad.title = gridVoice(track) + ', step ' + (step+1) + (hit ? ', ' + hit.type + ', velocity ' + hit.velocity + '%' : ', empty');
   pad.setAttribute('aria-label',pad.title);
 }
 function drawGrid() {
@@ -392,8 +398,8 @@ function drawGrid() {
     icon.setAttribute('aria-hidden','true');
     if(track.sample)icon.append(drummerAvatar.icon(track.sample.avatar??track.sample.pad));
     else icon.textContent=soundIcon(track.voice);
-    label.append(icon,track.sample ? track.voice : soundName(track.voice));
-    label.title = track.sample ? track.voice : soundName(track.voice);
+    label.append(icon,track.sample ? gridVoice(track) : soundName(track.voice));
+    label.title = track.sample ? gridVoice(track) : soundName(track.voice);
     grid.append(label);
     for(let step=0;step<length;step++) {
       const key = hitKey(page,step,loop.division);
