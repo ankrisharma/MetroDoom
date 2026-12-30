@@ -161,9 +161,17 @@ button.meter-stage{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
 #trimEnd{right:0;transform:translateX(50%)}
 #sampleWave{cursor:default}
 
-#sampleClip{display:inline-grid;place-items:center;min-width:54px;min-height:44px;color:var(--accent)}#sampleClip svg{pointer-events:none}#sampleClip:active{cursor:grabbing}
+#sampleClip{display:inline-grid;place-items:center;min-width:54px;min-height:44px;color:var(--accent)}#sampleClip:active{cursor:grabbing}
 #reference{width:8ch;min-width:64px}
 
 #sampler.mapped>.sample-bar,#sampler.mapped>.sample-workspace{display:none}
 #backSampler{align-self:flex-start;margin:6px 10px}
 #sampler.mapped #drums{flex:1}
+
+.pad-avatar{image-rendering:pixelated;pointer-events:none;object-fit:contain}
+#sampleClip .pad-avatar{width:54px;height:54px}
+#samplePads button{position:relative}
+#samplePads .pad-avatar{position:absolute;right:2px;top:0;width:60%;height:78%}
+#samplePads button strong,#samplePads button span{position:relative;z-index:1}
+#sequencer strong:has(.pad-avatar) i{height:100%;display:flex;align-items:center}
+#sequencer .pad-avatar{width:clamp(20px,4vw,46px);height:100%;max-height:46px}

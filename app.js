@@ -390,7 +390,8 @@ function drawGrid() {
     const label = document.createElement('strong');
     const icon = document.createElement('i');
     icon.setAttribute('aria-hidden','true');
-    icon.textContent = soundIcon(track.voice);
+    if(track.sample)icon.append(drummerAvatar.icon(track.sample.avatar??track.sample.pad));
+    else icon.textContent=soundIcon(track.voice);
     label.append(icon,track.sample ? track.voice : soundName(track.voice));
     label.title = track.sample ? track.voice : soundName(track.voice);
     grid.append(label);

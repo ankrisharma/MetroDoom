@@ -66,10 +66,20 @@
   let pads=emptyKit(), draft, audio, armed=false, editPad=-1, recording=false, takeNumber=0;
   let recorder,recordStream,recordToken=0,recordTimer,kitVersion=0,viewVersion=0,busy=false;
   const wave=el('sampleWave'),clip=el('sampleClip'),buttons=[],playing=new Set();
+  const clipAvatar=drummerAvatar.icon(0);
+  clip.append(clipAvatar);
+  function nextPose(after){
+    for(let n=1;n<=drummerAvatar.iconCount;n++){
+      const pose=(after+n)%drummerAvatar.iconCount;
+      if(!pads.some(p=>p.asset && p.avatar===pose))return pose;
+    }
+    return 0;
+  }
   function render(){
     el('waveEditor').hidden=!draft;
     el('editorTitle').textContent=editPad>=0?'Pad '+(editPad+1)+' waveform':'Recorded wave';
     if(draft){
+      drummerAvatar.paintIcon(clipAvatar,draft.avatar);
       el('trimWindow').style.left=draft.start+'%';
       el('trimWindow').style.right=(100-draft.end)+'%';
       for(const [id,key,min,max] of [['trimStart','start',0,draft.end-0.1],['trimEnd','end',draft.start+0.1,100]]){
@@ -86,6 +96,9 @@
     clip.setAttribute('aria-label',clip.title);
     buttons.forEach((button,i)=>{
       button.lastElementChild.textContent=pads[i].name || 'Empty';
+      const avatar=button.querySelector('canvas');
+      avatar.hidden=!pads[i].asset;
+      if(!avatar.hidden)drummerAvatar.paintIcon(avatar,pads[i].avatar);
       button.disabled=busy || recording;
       button.style.setProperty('--pad-color',pads[i].asset?'var(--accent)':'#59615c');
     });
@@ -131,6 +144,7 @@
   function place(i){
     if(!draft || recording || busy)return;
     pads[i]={...draft,name:el('clipTag').value.trim()||'Pad '+(i+1)};
+    if(editPad<0)draft.avatar=nextPose(draft.avatar);
     armed=false;render();say('Assigned to pad '+(i+1)+'.');
   }
   clip.onclick=()=>{armed=!armed;render();};
@@ -164,7 +178,7 @@
   }
   for(let i=0;i<16;i++){
     const b=document.createElement('button'),label=document.createElement('span');
-    label.textContent='Pad '+(i+1);b.append(label,document.createElement('strong'));
+    label.textContent='Pad '+(i+1);b.append(label,drummerAvatar.icon(i),document.createElement('strong'));
     b.onclick=()=>armed?place(i):inspect(i).catch(report);
     b.ondragover=e=>{if(e.dataTransfer.types.includes('text/x-metrodoom-clip'))e.preventDefault();};
     b.ondrop=e=>{e.preventDefault();if(e.dataTransfer.getData('text/x-metrodoom-clip')==='selection')place(i);};
@@ -176,7 +190,7 @@
     const decoded=await samplerAudio.buffer(id);
     if(version!==kitVersion || token!==recordToken)return;
     viewVersion++;editPad=-1;audio=decoded;armed=false;
-    draft={asset:id,start:0,end:100,name:'Take '+(++takeNumber)};
+    draft={asset:id,start:0,end:100,avatar:nextPose(takeNumber-1),name:'Take '+(++takeNumber)};
     el('clipTag').value=draft.name;
     say('Recording ready to trim.');
   }
@@ -229,7 +243,7 @@
     pads=emptyKit().map((empty,i)=>{
       const pad=kit?.pads?.[i];
       if(!pad?.asset || Object.values(voices).includes(pad.asset))return empty;
-      return {asset:pad.asset,name:pad.name||'Pad '+(i+1),start:pad.start??0,end:pad.end??100};
+      return {asset:pad.asset,avatar:pad.avatar??i,name:pad.name||'Pad '+(i+1),start:pad.start??0,end:pad.end??100};
     });
     el('kitName').value=kit?.name||'';el('clipTag').value='';render();say('');
   };

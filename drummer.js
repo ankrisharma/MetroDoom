@@ -160,5 +160,23 @@ const drummerAvatar = (() => {
     });
   }
   draw();
-  return {draw};
+  const iconCount=drummers.length*3;
+  function icon(index){
+    const canvas=document.createElement('canvas');
+    canvas.width=canvas.height=96;
+    canvas.className='pad-avatar';
+    canvas.setAttribute('aria-hidden','true');
+    paintIcon(canvas,index);
+    return canvas;
+  }
+  function paintIcon(canvas,index){
+    const key=Number.isInteger(index) && index>=0 ? index%iconCount : 0;
+    if(canvas.dataset.pose===String(key))return;
+    canvas.dataset.pose=String(key);
+    const id=key%drummers.length, variant=Math.floor(key/drummers.length);
+    const [a,b]=poses[id];
+    const pose=variant===2?a.map((v,j)=>Math.round((v+b[j])/2)):poses[id][variant];
+    paint(canvas.getContext('2d'),drummers[id],pose,{lift:0,rotation:0,width:1,hip:0,back:false,blink:false,grin:variant!==1});
+  }
+  return {draw,icon,paintIcon,iconCount};
 })();
