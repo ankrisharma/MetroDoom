@@ -169,25 +169,38 @@
       setTimeout(()=>clip.removeEventListener('click',suppressClick,true),0);
     }
   };
-  async function inspect(i){
-    const pad=pads[i], ticket=++viewVersion;
+  const padKeys='1234QWERASDFZXCV';
+  async function playPad(i,openEditor=false){
+    const pad=pads[i], version=kitVersion;
+    const ticket=openEditor ? ++viewVersion : viewVersion;
     if(!pad.asset)return;
     context??=new AudioContext();await context.resume();
     const decoded=await samplerAudio.buffer(pad.asset);
-    if(ticket!==viewVersion || instrument!=='sampler')return;
-    editPad=i;draft=pad;audio=decoded;render();
+    if(version!==kitVersion || pads[i]!==pad || instrument!=='sampler' || samplerGridOpen || recording)return;
+    if(openEditor && ticket===viewVersion){editPad=i;draft=pad;audio=decoded;render();}
+    buttons[i].animate([{boxShadow:'inset 0 0 0 3px var(--accent)'},{boxShadow:'inset 0 0 0 0 transparent'}],180);
     const source=context.createBufferSource();source.buffer=decoded;source.connect(context.destination);
     playing.add(source);source.onended=()=>{playing.delete(source);source.disconnect();};
     source.start(0,decoded.duration*pad.start/100,decoded.duration*(pad.end-pad.start)/100);
   }
   for(let i=0;i<16;i++){
     const b=document.createElement('button'),label=document.createElement('span');
-    label.textContent='Pad '+(i+1);b.append(label,drummerAvatar.icon(i));
-    b.onclick=()=>armed?place(i):inspect(i).catch(report);
+    const key=document.createElement('kbd');key.textContent=padKeys[i];
+    b.setAttribute('aria-keyshortcuts',padKeys[i]);
+    label.textContent='Pad '+(i+1);b.append(label,drummerAvatar.icon(i),key);
+    b.onclick=()=>armed?place(i):playPad(i,true).catch(report);
     b.ondragover=e=>{if(e.dataTransfer.types.includes('text/x-metrodoom-clip'))e.preventDefault();};
     b.ondrop=e=>{e.preventDefault();if(e.dataTransfer.getData('text/x-metrodoom-clip')==='selection')place(i);};
     buttons.push(b);el('samplePads').append(b);
   }
+  document.addEventListener('keydown',event=>{
+    if(instrument!=='sampler' || samplerGridOpen || recording || busy || event.repeat ||
+       event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey ||
+       event.target.isContentEditable || event.target.closest?.('input,textarea,select,dialog'))return;
+    const i=event.key.length===1 ? padKeys.indexOf(event.key.toUpperCase()) : -1;
+    if(i<0)return;
+    event.preventDefault();playPad(i).catch(report);
+  });
   async function finishRecording(blob,version,token){
     const id='device-'+crypto.randomUUID();
     samplerAudio.recordings.set(id,blob);
