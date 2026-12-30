@@ -142,7 +142,6 @@ async function toggle() {
   const token = ++generation;
   running = !running;
   document.body.classList.toggle('playing',running);
-  el('status').textContent = running ? 'Playing' : 'Stopped';
   updatePlayLabel();
   if (!running) {
     if (routine) endRoutine();
@@ -163,13 +162,10 @@ async function toggle() {
   context ??= new AudioContext();
   await context.resume();
   if(drumMode && token===generation) {
-    el('status').textContent='Loading kit…';
     try { await loadDrumKit(); }
     catch {
-      if(token===generation) {toggle();el('status').textContent='Kit unavailable · Press play to retry';}
       return;
     }
-    if(token===generation) el('status').textContent='Playing';
   }
   if (token !== generation) return;
   outputBus = context.createGain();
@@ -412,7 +408,6 @@ function drawGrid() {
 function showPlayhead(index) {
   const local = Math.floor(index/stepsPerBar())===page ? index%stepsPerBar() : -1;
   stepLabels.forEach((label,i)=>label.classList.toggle('current',i===local));
-  if(drumMode && running && index>=0) el('status').textContent = 'Playing · Bar '+(1+Math.floor(index/stepsPerBar()));
 }
 function openLibrary() {
   const list = el('librarySounds');
@@ -647,7 +642,7 @@ function cueTone(time,first) {
 function scheduleRoutine() {
   const state=routine;
   if (state.finished) {
-    if (context.currentTime>=nextTime) { toggle(); el('status').textContent='Complete'; }
+    if (context.currentTime>=nextTime) toggle();
     return;
   }
   if (nextTime<context.currentTime) nextTime=context.currentTime+.005;
@@ -675,8 +670,6 @@ function scheduleRoutine() {
       el('currentRhythm').textContent=rhythmPresets.find(([,n])=>n===section.division)[0];
       updateRoutineTimeline(cue ? 0 : index+1,(pulse+1)/(cue ? section.beats : total));
       setTempo(tempo);
-      el('status').textContent=cue ? 'Count-in '+(beatInBar+1)+'/'+section.beats :
-        'Section '+(index+1)+' · Bar '+bar+'/'+section.bars;
       [...el('rhythms').children].forEach((button,i)=>button.setAttribute('aria-pressed',rhythmPresets[i][1]===section.division));
       [...pattern.children].forEach((pad,i)=>pad.classList.toggle('active',i===beatInBar));
     },Math.max(0,(nextTime-context.currentTime)*1000));
