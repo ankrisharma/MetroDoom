@@ -30,12 +30,11 @@
 <output id="cents">? cents</output>
 <p id="micStatus" role="status">Microphone off</p></div></section>
 <section id="sampler" hidden aria-label="Sampler">
-<div class="toolbar sample-bar"><label>Kit <select id="sampleKits"></select></label><input id="kitName" aria-label="Kit name" maxlength="80" placeholder="Kit name" value="Studio kit"><button id="saveKit">Save kit</button><button id="stopPads">Stop all</button><output id="samplerMessage" role="status"></output></div>
-<div class="sample-workspace"><div id="samplePads" aria-label="Performance pads"></div>
-<section class="sample-editor"><h2 id="padTitle"></h2><canvas id="sampleWave" aria-label="Selected sample waveform"></canvas>
-<div class="sample-actions"><button id="importPad">Import audio</button><input type="file" accept="audio/*" id="padFile" hidden><button id="recordPad">Record mic</button><select id="padLibrary" aria-label="Load a drum recording"></select></div>
-<div id="padControls" class="toolbar"></div>
-<div class="sample-actions"><button id="zoomInPad" title="Zoom waveform in">Zoom +</button><button id="zoomOutPad" title="Zoom waveform out">Zoom −</button><button id="cropPad">Crop</button><button id="reversePad">Reverse</button><button id="normalizePad">Normalize</button><button id="copyPad">Copy</button><button id="pastePad">Paste</button><button id="slicePad">Slice to empty pads</button><button id="clearPad">Clear pad</button></div>
+<div class="toolbar sample-bar"><button id="recordPad">Record mic</button><label>Kit <select id="sampleKits"></select></label><input id="kitName" aria-label="Kit name" maxlength="80" placeholder="Kit name"><button id="saveKit">Save kit</button><button id="mapPads">Map pads to drum grid</button><output id="samplerMessage" role="status"></output></div>
+<div class="sample-workspace"><div id="samplePads" aria-label="Sample pads"></div>
+<section class="sample-editor"><h2>Recorded wave</h2><p>Drag across the wave to crop. Drag the clip onto a pad, or select the clip and tap a pad.</p>
+<canvas id="sampleWave" aria-label="Recording waveform and crop selection"></canvas>
+<div class="sample-actions"><label>Sound tag <input id="clipTag" maxlength="40" placeholder="Sound name"></label><button id="sampleClip" draggable="true" disabled aria-pressed="false">Selected clip</button></div>
 </section></div></section></main>
 
 <dialog id="arrangements" aria-labelledby="arrangementTitle"><div class="dialog-head"><h2 id="arrangementTitle">Arrangement library</h2><form method="dialog"><button aria-label="Close">×</button></form></div>

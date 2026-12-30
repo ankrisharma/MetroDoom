@@ -152,3 +152,4 @@ button.meter-stage{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
 .dancer{display:grid;justify-items:center;width:100%;min-width:0;gap:2px}
 .dancer canvas{width:min(100%,86cqh,288px);height:auto;image-rendering:pixelated}
 .meter-face{--diam:min(43cqw,114cqh,520px)}
+#sampleWave{touch-action:none;cursor:crosshair}#sampleClip{cursor:grab;touch-action:none}#sampleClip[aria-pressed=true]{outline:2px solid var(--accent)}

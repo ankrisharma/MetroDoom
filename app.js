@@ -265,6 +265,12 @@ const drumBuffers=new Map();
 let kitLoading;
 const openHats=new Set();
 async function loadDrumKit() {
+  const samples=loop.tracks.filter(track=>track.sample);
+  await Promise.all(samples.map(async track=>{
+    const buffer=await samplerAudio.buffer(track.sample.asset);
+    drumBuffers.set(track.sample.asset,buffer);
+  }));
+  if(samples.length===loop.tracks.length) return;
   if (!kitLoading) {
     kitLoading=Promise.all(Object.entries(voices).map(async ([name,file])=>{
       if(drumBuffers.has(name)) return;
@@ -293,7 +299,7 @@ function loadLoop() {
   if (saved && Array.isArray(saved.tracks) && saved.tracks.length && divisions[saved.division]
       && Number.isInteger(saved.bars) && saved.bars>=1 && saved.bars<=8
       && Number.isInteger(saved.beats) && saved.beats>=1 && saved.beats<=30
-      && saved.tracks.every(track=>track && Object.hasOwn(voices,track.voice) && track.hits)) return saved;
+      && saved.tracks.every(track=>track && (Object.hasOwn(voices,track.voice) || (track.sample?.asset && typeof track.voice==="string")) && track.hits)) return saved;
   const tracks = ['Kick','Snare','Closed hat'].map(makeTrack);
   const old = readSaved('metrodoom.pattern.v1');
   const defaults = [[0,8],[4,12],[0,2,4,6,8,10,12,14]];
@@ -379,8 +385,8 @@ function drawGrid() {
     const icon = document.createElement('i');
     icon.setAttribute('aria-hidden','true');
     icon.textContent = soundIcon(track.voice);
-    label.append(icon,soundName(track.voice));
-    label.title = soundName(track.voice);
+    label.append(icon,track.sample ? track.voice : soundName(track.voice));
+    label.title = track.sample ? track.voice : soundName(track.voice);
     grid.append(label);
     for(let step=0;step<length;step++) {
       const key = hitKey(page,step,loop.division);
@@ -464,12 +470,12 @@ function scheduleDrums(index,time,duration) {
 }
 function playDrum(track,time,level) {
   const source=context.createBufferSource();
-  source.buffer=drumBuffers.get(track.voice);
+  source.buffer=drumBuffers.get(track.sample?.asset || track.voice);
   source.playbackRate.value=2**(track.tune/12);
   const gain=context.createGain();
   gain.gain.value=level;
   source.connect(gain).connect(outputBus);
-  if(track.voice==='Closed hat') {
+  if(!track.sample && track.voice==='Closed hat') {
     for(const hat of openHats) {
       if(hat.bus!==outputBus || hat.start>time) continue;
       hat.gain.gain.setTargetAtTime(0,time,.009);
@@ -477,14 +483,17 @@ function playDrum(track,time,level) {
       openHats.delete(hat);
     }
   }
-  const hat=track.voice==='Open hat' ? {source,gain,start:time,bus:outputBus} : null;
+  const hat=!track.sample && track.voice==='Open hat' ? {source,gain,start:time,bus:outputBus} : null;
   if(hat) openHats.add(hat);
   source.onended=()=>{
     if(hat) openHats.delete(hat);
     source.disconnect();
     gain.disconnect();
   };
-  source.start(time);
+  if(track.sample){
+    const {start,end}=track.sample;
+    source.start(time,source.buffer.duration*start/100,source.buffer.duration*(end-start)/100);
+  }else source.start(time);
 }
 let initialInstrument = 'drums';
 try { initialInstrument = accountStore.getItem('metrodoom.instrument') || 'drums'; } catch {}

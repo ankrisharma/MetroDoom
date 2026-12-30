@@ -6,5 +6,3 @@ const accountStore = {
 const statusLabel = document.createElement('span');
 statusLabel.textContent = 'On-device practice';
 document.getElementById('logout').replaceWith(statusLabel);
-document.getElementById('saveKit').disabled = true;
-document.getElementById('saveKit').title = 'Saving sampler kits requires an account';
