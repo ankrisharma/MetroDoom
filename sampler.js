@@ -80,6 +80,8 @@
     el('editorTitle').textContent=editPad>=0?'Pad '+(editPad+1)+' waveform':'Recorded wave';
     if(draft){
       drummerAvatar.paintIcon(clipAvatar,draft.avatar);
+      el('flowLeft').setAttribute('d','M'+draft.start+' 0 L50 98');
+      el('flowRight').setAttribute('d','M'+draft.end+' 0 L50 98');
       el('trimWindow').style.left=draft.start+'%';
       el('trimWindow').style.right=(100-draft.end)+'%';
       for(const [id,key,min,max] of [['trimStart','start',0,draft.end-0.1],['trimEnd','end',draft.start+0.1,100]]){
@@ -110,18 +112,6 @@
     c.fillStyle='#62705e';c.fillRect(0,h/2,w,1);
     if(!audio)return;
     const data=audio.getChannelData(0);
-    const bars=[];
-    const start=Math.floor(data.length*draft.start/100),length=data.length*(draft.end-draft.start)/100;
-    for(let n=0;n<24;n++){
-      let peak=0;
-      for(let j=0;j<32;j++){
-        const sample=data[Math.min(data.length-1,start+Math.floor((n+j/32)*length/24))];
-        peak=Math.max(peak,Math.abs(sample));
-      }
-      const height=(2+Math.min(1,Math.sqrt(peak))*17)*(1-n/26);
-      bars.push('M'+(3+n*4)+' '+(22-height).toFixed(1)+'v'+(2*height).toFixed(1));
-    }
-    el('clipEnvelope').setAttribute('d',bars.join(' '));
     c.fillStyle='#bdd298';
     for(let x=0;x<w;x++){
       const from=Math.floor(x*data.length/w),to=Math.max(from+1,Math.floor((x+1)*data.length/w));
