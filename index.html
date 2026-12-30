@@ -26,8 +26,8 @@
 <section id="tuner" hidden aria-label="Chromatic tuner">
 <div class="toolbar"><button id="listen">Start microphone</button><label>A4 reference <input id="reference" type="number" value="440" min="415" max="466" step="1"> Hz</label></div>
 <div class="tuner-face"><output id="note" aria-label="Detected note">—</output><output id="pitch">— Hz</output>
-<div class="tuning-scale" aria-hidden="true"><i id="pitchMarker" hidden></i></div>
-<div class="tuning-labels"><span>♭ Flat</span><output id="cents">— cents</output><span>Sharp ♯</span></div>
+<svg class="pitch-wave" viewBox="0 0 640 110" preserveAspectRatio="none" aria-hidden="true"><path class="wave-axis" d="M0 55H640"/><path id="pitchWave"/></svg>
+<output id="cents">? cents</output>
 <p id="micStatus" role="status">Microphone off</p></div></section>
 <section id="sampler" hidden aria-label="Sampler">
 <div class="toolbar sample-bar"><label>Kit <select id="sampleKits"></select></label><input id="kitName" aria-label="Kit name" maxlength="80" placeholder="Kit name" value="Studio kit"><button id="saveKit">Save kit</button><button id="stopPads">Stop all</button><output id="samplerMessage" role="status"></output></div>

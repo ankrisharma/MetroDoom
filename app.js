@@ -690,9 +690,24 @@ el('reference').onchange=e=>{
   if (Number.isFinite(hz)) referenceHz=Math.min(466,Math.max(415,Math.round(hz)));
   e.target.value=referenceHz;
 };
+let idleWaveShown=false;
+function drawPitchWave(hz=0,phase=0) {
+  if(!hz && idleWaveShown) return;
+  idleWaveShown=!hz;
+  // A fixed 20 ms window makes an octave double the number of cycles.
+  const cycles=hz ? hz*0.02 : 2;
+  const amplitude=hz ? 38 : 8;
+  const points=[];
+  for(let x=0;x<=640;x++){
+    const y=55-amplitude*Math.sin(2*Math.PI*(cycles*x/640+phase));
+    points.push((x?'L':'M')+x+' '+y.toFixed(1));
+  }
+  el('pitchWave').setAttribute('d',points.join(''));
+}
+drawPitchWave();
 function clearPitch() {
   el('note').value='—'; el('pitch').value='— Hz'; el('cents').value='— cents';
-  el('pitchMarker').hidden=true;
+  drawPitchWave();
 }
 function stopListening(message='Microphone off') {
   micSession++;
@@ -743,9 +758,7 @@ function showPitch(hz) {
   el('note').value=notes[(key%12+12)%12]+(Math.floor(key/12)-1);
   el('pitch').value=hz.toFixed(1)+' Hz';
   el('cents').value=(cents>0?'+':'')+cents+' cents';
-  const marker=el('pitchMarker');
-  marker.hidden=false; marker.style.left=(50+cents)+'%';
-  marker.classList.toggle('centered',Math.abs(cents)<=3);
+  drawPitchWave(hz, reducedMotion.matches ? 0 : (performance.now()%2000)/2000);
 }
 async function startListening() {
   if (!navigator.mediaDevices?.getUserMedia) {
