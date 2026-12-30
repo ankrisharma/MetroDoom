@@ -63,12 +63,12 @@
   const report=error=>say(error.message || 'Audio unavailable.');
   const library=()=>readSaved(storeKey)||[];
   const emptyKit=()=>Array.from({length:16},()=>({asset:'',name:''}));
-  let pads=emptyKit(), draft, audio, armed=false, editPad=-1, capturePad=-1, lastTap=null;
+  let pads=emptyKit(), draft, audio, armed=false, editPad=-1, recording=false, takeNumber=0;
   let recorder,recordStream,recordToken=0,recordTimer,kitVersion=0,viewVersion=0,busy=false;
   const wave=el('sampleWave'),clip=el('sampleClip'),buttons=[],playing=new Set();
   function render(){
     el('waveEditor').hidden=!draft;
-    el('editorTitle').textContent=draft?'Pad '+(editPad+1)+' waveform':'Pad recordings';
+    el('editorTitle').textContent=editPad>=0?'Pad '+(editPad+1)+' waveform':'Recorded wave';
     if(draft){
       el('trimWindow').style.left=draft.start+'%';
       el('trimWindow').style.right=(100-draft.end)+'%';
@@ -83,12 +83,11 @@
     clip.setAttribute('aria-pressed',armed);
     clip.textContent=draft?(el('clipTag').value.trim()||'Clip')+' · '+((draft.end-draft.start)*audio.duration/100).toFixed(2)+' s':'Selected clip';
     buttons.forEach((button,i)=>{
-      button.classList.toggle('recording',capturePad===i);
-      button.lastElementChild.textContent=capturePad===i?'? REC':pads[i].name || 'Empty';
-      button.disabled=busy || (capturePad!==-1 && capturePad!==i);
+      button.lastElementChild.textContent=pads[i].name || 'Empty';
+      button.disabled=busy || recording;
       button.style.setProperty('--pad-color',pads[i].asset?'var(--accent)':'#59615c');
     });
-    el('mapPads').disabled=el('saveKit').disabled=busy||capturePad!==-1||!pads.some(p=>p.asset);
+    el('mapPads').disabled=el('saveKit').disabled=busy||recording||!pads.some(p=>p.asset);
     const c=wave.getContext('2d'),w=wave.width=Math.max(1,Math.round(wave.clientWidth*devicePixelRatio)),h=wave.height=Math.max(1,Math.round(wave.clientHeight*devicePixelRatio));
     c.fillStyle='#62705e';c.fillRect(0,h/2,w,1);
     if(!audio)return;
@@ -124,7 +123,7 @@
     };
   }
   function place(i){
-    if(!draft || capturePad!==-1 || busy)return;
+    if(!draft || recording || busy)return;
     pads[i]={...draft,name:el('clipTag').value.trim()||'Pad '+(i+1)};
     armed=false;render();say('Assigned to pad '+(i+1)+'.');
   }
@@ -145,7 +144,7 @@
       setTimeout(()=>clip.removeEventListener('click',suppressClick,true),0);
     }
   };
-  el('clipTag').oninput=()=>{if(draft)draft.name=el('clipTag').value.trim()||'Pad '+(editPad+1);render();};
+  el('clipTag').oninput=()=>{if(draft)draft.name=el('clipTag').value.trim()||(editPad<0?'Clip':'Pad '+(editPad+1));render();};
   async function inspect(i){
     const pad=pads[i], ticket=++viewVersion;
     if(!pad.asset)return;
@@ -160,21 +159,7 @@
   for(let i=0;i<16;i++){
     const b=document.createElement('button'),label=document.createElement('span');
     label.textContent='Pad '+(i+1);b.append(label,document.createElement('strong'));
-    b.onclick=e=>{
-      if(capturePad===i){
-        if(recorder?.state==='recording')recorder.stop();
-        else if(!recorder){cancelRecording();say('Recording canceled.');}
-        return;
-      }
-      if(armed){place(i);return;}
-      if(!pads[i].asset){startRecording(i);return;}
-      const now=performance.now();
-      if(lastTap?.pad===i && (e.detail===2 || now-lastTap.time<350)){
-        lastTap=null;startRecording(i);
-      }else{
-        lastTap={pad:i,time:now};inspect(i).catch(report);
-      }
-    };
+    b.onclick=()=>armed?place(i):inspect(i).catch(report);
     b.ondragover=e=>{if(e.dataTransfer.types.includes('text/x-metrodoom-clip'))e.preventDefault();};
     b.ondrop=e=>{e.preventDefault();if(e.dataTransfer.getData('text/x-metrodoom-clip')==='selection')place(i);};
     buttons.push(b);el('samplePads').append(b);
@@ -184,19 +169,25 @@
     samplerAudio.recordings.set(id,blob);
     const decoded=await samplerAudio.buffer(id);
     if(version!==kitVersion || token!==recordToken)return;
-    pads[capturePad]={asset:id,start:0,end:100,name:pads[capturePad].name||'Pad '+(capturePad+1)};
-    say('Recording ready. Click the pad to edit.');
+    viewVersion++;editPad=-1;audio=decoded;armed=false;
+    draft={asset:id,start:0,end:100,name:'Take '+(++takeNumber)};
+    el('clipTag').value=draft.name;
+    say('Recording ready to trim.');
   }
   function cancelRecording(){
     recordToken++;clearTimeout(recordTimer);
     if(recorder?.state==='recording')recorder.stop();
     recordStream?.getTracks().forEach(t=>t.stop());recordStream=null;
-    recorder=null;capturePad=-1;lastTap=null;render();
+    recorder=null;recording=false;el('recordPad').textContent='Record mic';render();
   }
-  async function startRecording(i){
-    if(capturePad!==-1)return;
+  el('recordPad').onclick=async()=>{
+    if(recording){
+      if(recorder?.state==='recording')recorder.stop();
+      else if(!recorder){cancelRecording();say('Recording canceled.');}
+      return;
+    }
     const token=++recordToken,version=kitVersion;
-    capturePad=i;viewVersion++;draft=null;audio=null;editPad=-1;armed=false;lastTap=null;
+    recording=true;viewVersion++;armed=false;el('recordPad').textContent='Cancel';
     for(const source of playing)source.stop();
     render();say('Requesting microphone?');
     try{
@@ -210,10 +201,10 @@
         clearTimeout(recordTimer);recordStream=null;
         try{await finishRecording(new Blob(chunks,{type:take.mimeType}),version,token);}
         catch(error){if(token===recordToken)report(error);}
-        finally{if(token===recordToken){capturePad=-1;recorder=null;render();}}
+        finally{if(token===recordToken){recording=false;recorder=null;el('recordPad').textContent='Record mic';render();}}
       };
       take.onerror=()=>{if(token===recordToken){cancelRecording();say('Recording failed. Please try again.');}};
-      take.start();say('Recording pad '+(i+1)+'. Click it to stop.');
+      take.start();el('recordPad').textContent='Stop recording';say('Recording?');
       recordTimer=setTimeout(()=>{if(take.state==='recording')take.stop();},59000);
     }catch(error){if(token===recordToken){cancelRecording();report(error);}}
   };

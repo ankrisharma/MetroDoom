@@ -159,5 +159,4 @@ button.meter-stage{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
 #trimWindow button::after{content:"";display:block;width:3px;height:20%;background:#394232;margin:auto}
 #trimStart{left:0;transform:translateX(-50%)}
 #trimEnd{right:0;transform:translateX(50%)}
-#samplePads button.recording{border-color:#ed796d;color:#ff9b8d}
 #sampleWave{cursor:default}
