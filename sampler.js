@@ -95,7 +95,7 @@
     clip.title=armed?'Tap a pad to assign '+clipName:'Drag '+clipName+' onto a pad, or tap to assign';
     clip.setAttribute('aria-label',clip.title);
     buttons.forEach((button,i)=>{
-      button.lastElementChild.textContent=pads[i].name || 'Empty';
+      button.setAttribute('aria-label','Pad '+(i+1)+', '+(pads[i].name||'empty'));
       const avatar=button.querySelector('canvas');
       avatar.hidden=!pads[i].asset;
       if(!avatar.hidden)drummerAvatar.paintIcon(avatar,pads[i].avatar);
@@ -178,7 +178,7 @@
   }
   for(let i=0;i<16;i++){
     const b=document.createElement('button'),label=document.createElement('span');
-    label.textContent='Pad '+(i+1);b.append(label,drummerAvatar.icon(i),document.createElement('strong'));
+    label.textContent='Pad '+(i+1);b.append(label,drummerAvatar.icon(i));
     b.onclick=()=>armed?place(i):inspect(i).catch(report);
     b.ondragover=e=>{if(e.dataTransfer.types.includes('text/x-metrodoom-clip'))e.preventDefault();};
     b.ondrop=e=>{e.preventDefault();if(e.dataTransfer.getData('text/x-metrodoom-clip')==='selection')place(i);};
