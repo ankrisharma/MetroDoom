@@ -32,10 +32,10 @@
 <section id="sampler" hidden aria-label="Sampler"><button id="backSampler" hidden>&larr; Back to sampler</button>
 <div class="toolbar sample-bar"><button id="recordPad">Record mic</button><label>Kit <select id="sampleKits"></select></label><input id="kitName" aria-label="Kit name" maxlength="80" placeholder="Kit name"><button id="saveKit">Save kit</button><button id="mapPads">Map pads to grid</button><button id="resetSampler">Reset sampler</button><output id="samplerMessage" role="status"></output></div>
 <div class="sample-workspace"><div id="samplePads" aria-label="Sample pads"></div>
-<section class="sample-editor"><h2 id="editorTitle">Pad recordings</h2><p>Record a take, then trim it and drag the clip onto a pad.</p>
-<div id="waveEditor" hidden><p>Drag either edge to trim. Drag the selected clip onto another pad to copy the crop.</p>
+<section class="sample-editor"><h2 id="editorTitle">Pad recordings</h2><p>Record a take, then drag the avatar onto a pad.</p>
+<div id="waveEditor" hidden><p>Drag either edge to trim. To assign the sound, drag the avatar onto a pad, or tap the avatar and then the pad.</p>
 <div class="trim-timeline"><canvas id="sampleWave" aria-label="Recorded waveform"></canvas><div id="trimWindow"><button type="button" id="trimStart" aria-label="Trim start" role="slider"></button><button type="button" id="trimEnd" aria-label="Trim end" role="slider"></button></div></div>
-<div class="sample-actions"><label>Sound tag <input id="clipTag" maxlength="40" placeholder="Sound name"></label><button id="sampleClip" draggable="true" disabled aria-pressed="false" aria-label="Drag clip onto a pad"></button></div></div>
+<div class="sample-actions"><button id="sampleClip" draggable="true" disabled aria-pressed="false" aria-label="Drag the avatar onto a pad"><svg class="clip-flow" viewBox="0 0 110 44" aria-hidden="true"><path id="clipEnvelope"/><path class="flow-trail" d="M4 22H108"/><path class="flow-tip" d="m99 18 6 4-6 4"/></svg></button></div></div>
 </section></div></section></main>
 
 <dialog id="arrangements" aria-labelledby="arrangementTitle"><div class="dialog-head"><h2 id="arrangementTitle">Arrangement library</h2><form method="dialog"><button aria-label="Close">×</button></form></div>

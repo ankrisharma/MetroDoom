@@ -175,3 +175,12 @@ button.meter-stage{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
 #samplePads button strong,#samplePads button span{position:relative;z-index:1}
 #sequencer strong:has(.pad-avatar) i{height:100%;display:flex;align-items:center}
 #sequencer .pad-avatar{width:clamp(20px,4vw,46px);height:100%;max-height:46px}
+
+#sampleClip{display:inline-flex;align-items:center;padding:0 4px 0 10px}
+.clip-flow{width:96px;pointer-events:none;fill:none;stroke:currentColor}
+#clipEnvelope{stroke-width:2.5;opacity:.76}
+.flow-trail{stroke-width:2;stroke-dasharray:4 12;animation:clip-feed 1s linear infinite}
+.flow-tip{stroke-width:2}
+#sampleClip .pad-avatar{margin-left:-9px}
+@keyframes clip-feed{to{stroke-dashoffset:-16}}
+@media(prefers-reduced-motion:reduce){.flow-trail{animation:none}}

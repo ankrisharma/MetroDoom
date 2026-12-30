@@ -91,8 +91,7 @@
     }
     clip.disabled=!draft;
     clip.setAttribute('aria-pressed',armed);
-    const clipName=draft?(el('clipTag').value.trim()||'Clip')+' ('+((draft.end-draft.start)*audio.duration/100).toFixed(2)+' s)':'clip';
-    clip.title=armed?'Tap a pad to assign '+clipName:'Drag '+clipName+' onto a pad, or tap to assign';
+    clip.title=armed?'Tap a pad to assign the sound':'Drag the avatar onto a pad, or tap to assign';
     clip.setAttribute('aria-label',clip.title);
     buttons.forEach((button,i)=>{
       button.setAttribute('aria-label','Pad '+(i+1)+', '+(pads[i].name||'empty'));
@@ -111,6 +110,18 @@
     c.fillStyle='#62705e';c.fillRect(0,h/2,w,1);
     if(!audio)return;
     const data=audio.getChannelData(0);
+    const bars=[];
+    const start=Math.floor(data.length*draft.start/100),length=data.length*(draft.end-draft.start)/100;
+    for(let n=0;n<24;n++){
+      let peak=0;
+      for(let j=0;j<32;j++){
+        const sample=data[Math.min(data.length-1,start+Math.floor((n+j/32)*length/24))];
+        peak=Math.max(peak,Math.abs(sample));
+      }
+      const height=(2+Math.min(1,Math.sqrt(peak))*17)*(1-n/26);
+      bars.push('M'+(3+n*4)+' '+(22-height).toFixed(1)+'v'+(2*height).toFixed(1));
+    }
+    el('clipEnvelope').setAttribute('d',bars.join(' '));
     c.fillStyle='#bdd298';
     for(let x=0;x<w;x++){
       const from=Math.floor(x*data.length/w),to=Math.max(from+1,Math.floor((x+1)*data.length/w));
@@ -143,7 +154,7 @@
   }
   function place(i){
     if(!draft || recording || busy)return;
-    pads[i]={...draft,name:el('clipTag').value.trim()||'Pad '+(i+1)};
+    pads[i]={...draft,name:draft.name||'Pad '+(i+1)};
     if(editPad<0)draft.avatar=nextPose(draft.avatar);
     armed=false;render();say('Assigned to pad '+(i+1)+'.');
   }
@@ -164,14 +175,13 @@
       setTimeout(()=>clip.removeEventListener('click',suppressClick,true),0);
     }
   };
-  el('clipTag').oninput=()=>{if(draft)draft.autoTake=false;if(draft)draft.name=el('clipTag').value.trim()||(editPad<0?'Clip':'Pad '+(editPad+1));render();};
   async function inspect(i){
     const pad=pads[i], ticket=++viewVersion;
     if(!pad.asset)return;
     context??=new AudioContext();await context.resume();
     const decoded=await samplerAudio.buffer(pad.asset);
     if(ticket!==viewVersion || instrument!=='sampler')return;
-    editPad=i;draft=pad;audio=decoded;el('clipTag').value=pad.name;render();
+    editPad=i;draft=pad;audio=decoded;render();
     const source=context.createBufferSource();source.buffer=decoded;source.connect(context.destination);
     playing.add(source);source.onended=()=>{playing.delete(source);source.disconnect();};
     source.start(0,decoded.duration*pad.start/100,decoded.duration*(pad.end-pad.start)/100);
@@ -191,7 +201,6 @@
     if(version!==kitVersion || token!==recordToken)return;
     viewVersion++;editPad=-1;audio=decoded;armed=false;
     draft={asset:id,start:0,end:100,avatar:nextPose(takeNumber-1),autoTake:true,name:'Take '+(++takeNumber)};
-    el('clipTag').value=draft.name;
     say('Recording ready to trim.');
   }
   function cancelRecording(){
@@ -245,7 +254,7 @@
       if(!pad?.asset || Object.values(voices).includes(pad.asset))return empty;
       return {asset:pad.asset,autoTake:pad.autoTake,avatar:pad.avatar??i,name:pad.name||'Pad '+(i+1),start:pad.start??0,end:pad.end??100};
     });
-    el('kitName').value=kit?.name||'';el('clipTag').value='';render();say('');
+    el('kitName').value=kit?.name||'';render();say('');
   };
   async function commit(map){
     if(busy)return;
