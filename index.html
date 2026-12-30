@@ -35,7 +35,11 @@
 <section class="sample-editor"><h2 id="editorTitle">Pad recordings</h2><p>Record a take, then drag the avatar onto a pad.</p>
 <div id="waveEditor" hidden><p>Drag either edge to trim. To assign the sound, drag the avatar onto a pad, or tap the avatar and then the pad.</p>
 <div class="trim-timeline"><canvas id="sampleWave" aria-label="Recorded waveform"></canvas><div id="trimWindow"><button type="button" id="trimStart" aria-label="Trim start" role="slider"></button><button type="button" id="trimEnd" aria-label="Trim end" role="slider"></button></div></div>
-<div class="avatar-drop-source"><svg class="clip-flow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="flowLeft"/><path id="flowRight"/></svg><button id="sampleClip" draggable="true" disabled aria-pressed="false" aria-label="Drag the avatar onto a pad"></button></div></div>
+<div class="avatar-drop-source"><svg class="clip-flow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs>
+<linearGradient id="flowDepth" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#97b579" stop-opacity=".55"/><stop offset=".55" stop-color="#789e69" stop-opacity=".34"/><stop offset="1" stop-color="#d6eea7"/></linearGradient>
+<linearGradient id="flowLight" x2="0" y2="1"><stop stop-color="#e5f9bd" stop-opacity="0"/><stop offset=".72" stop-color="#e5f9bd" stop-opacity=".65"/><stop offset="1" stop-color="#e5f9bd" stop-opacity="0"/></linearGradient>
+<clipPath id="flowChannel"><path id="flowLeft"/><path id="flowRight"/></clipPath></defs>
+<g clip-path="url(#flowChannel)"><rect width="100" height="100" fill="url(#flowDepth)"/><g class="flow-current" fill="url(#flowLight)"><rect y="-32" width="100" height="25"/><rect width="100" height="25"/><rect y="32" width="100" height="25"/><rect y="64" width="100" height="25"/><rect y="96" width="100" height="25"/></g></g></svg><button id="sampleClip" draggable="true" disabled aria-pressed="false" aria-label="Drag the avatar onto a pad"></button></div></div>
 </section></div></section></main>
 
 <dialog id="arrangements" aria-labelledby="arrangementTitle"><div class="dialog-head"><h2 id="arrangementTitle">Arrangement library</h2><form method="dialog"><button aria-label="Close">×</button></form></div>

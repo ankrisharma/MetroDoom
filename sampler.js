@@ -80,8 +80,12 @@
     el('editorTitle').textContent=editPad>=0?'Pad '+(editPad+1)+' waveform':'Recorded wave';
     if(draft){
       drummerAvatar.paintIcon(clipAvatar,draft.avatar);
-      el('flowLeft').setAttribute('d','M'+draft.start+' 0 L50 98');
-      el('flowRight').setAttribute('d','M'+draft.end+' 0 L50 98');
+      for(const [id,x] of [['flowLeft',draft.start],['flowRight',draft.end]]){
+        const shoulder=x+(50-x)*0.28, lower=x+(50-x)*0.88;
+        el(id).setAttribute('d',
+          'M '+(x-2.4)+' 0 C '+(shoulder-1.8)+' 22 '+(lower-0.6)+' 76 49.8 100 '+
+          'L 50.2 100 C '+(lower+0.6)+' 76 '+(shoulder+1.8)+' 22 '+(x+2.4)+' 0 Z');
+      }
       el('trimWindow').style.left=draft.start+'%';
       el('trimWindow').style.right=(100-draft.end)+'%';
       for(const [id,key,min,max] of [['trimStart','start',0,draft.end-0.1],['trimEnd','end',draft.start+0.1,100]]){

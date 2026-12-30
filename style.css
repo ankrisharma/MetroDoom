@@ -177,9 +177,9 @@ button.meter-stage{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
 #sequencer .pad-avatar{width:clamp(20px,4vw,46px);height:100%;max-height:46px}
 
 .avatar-drop-source{display:grid;justify-items:center;margin-inline:10px}
-.clip-flow{align-self:stretch;width:100%;height:clamp(52px,11vh,120px);display:block;pointer-events:none;fill:none;stroke:var(--accent)}
-.clip-flow path{vector-effect:non-scaling-stroke;stroke-width:2;stroke-linecap:round;stroke-dasharray:5 9;animation:clip-feed .85s linear infinite}
+.clip-flow{width:100%;height:clamp(160px,min(49vw,32vh),320px);display:block;overflow:visible;pointer-events:none}
+.flow-current{animation:clip-feed 1.35s linear infinite}
 #sampleClip{padding:0;background:transparent;border:0}
 #sampleClip .pad-avatar{display:block;width:clamp(100px,17vh,160px);height:auto}
-@keyframes clip-feed{to{stroke-dashoffset:-14}}
-@media(prefers-reduced-motion:reduce){.clip-flow path{animation:none}}
+@keyframes clip-feed{to{transform:translateY(32px)}}
+@media(prefers-reduced-motion:reduce){.flow-current{animation:none;opacity:.35}}
