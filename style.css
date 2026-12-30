@@ -153,3 +153,11 @@ button.meter-stage{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
 .dancer canvas{width:min(100%,86cqh,288px);height:auto;image-rendering:pixelated}
 .meter-face{--diam:min(43cqw,114cqh,520px)}
 #sampleWave{touch-action:none;cursor:crosshair}#sampleClip{cursor:grab;touch-action:none}#sampleClip[aria-pressed=true]{outline:2px solid var(--accent)}
+.trim-timeline{position:relative;margin-inline:10px}
+#trimWindow{position:absolute;inset-block:0;border-block:2px solid var(--accent);pointer-events:none}
+#trimWindow button{position:absolute;top:0;bottom:0;width:18px;padding:0;border:0;border-radius:4px;background:var(--accent);cursor:ew-resize;touch-action:none;pointer-events:auto}
+#trimWindow button::after{content:"";display:block;width:3px;height:20%;background:#394232;margin:auto}
+#trimStart{left:0;transform:translateX(-50%)}
+#trimEnd{right:0;transform:translateX(50%)}
+#samplePads button.recording{border-color:#ed796d;color:#ff9b8d}
+#sampleWave{cursor:default}
