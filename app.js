@@ -713,11 +713,12 @@ let idleWaveShown=false;
 function drawPitchWave(hz=0,phase=0) {
   if(!hz && idleWaveShown) return;
   idleWaveShown=!hz;
+  el('pitchWave').classList.toggle('idle-wave',idleWaveShown);
   // A fixed 20 ms window makes an octave double the number of cycles.
   const cycles=hz ? hz*0.02 : 2;
   const amplitude=hz ? 38 : 8;
   const points=[];
-  for(let x=0;x<=640;x++){
+  for(let x=0;x<=(hz?640:960);x++){
     const y=55-amplitude*Math.sin(2*Math.PI*(cycles*x/640+phase));
     points.push((x?'L':'M')+x+' '+y.toFixed(1));
   }
@@ -725,7 +726,7 @@ function drawPitchWave(hz=0,phase=0) {
 }
 drawPitchWave();
 function clearPitch() {
-  el('note').value='—'; el('pitch').value='— Hz'; el('cents').value='— cents';
+  el('note').value=''; el('pitch').value=''; el('cents').value='';
   drawPitchWave();
 }
 function stopListening(message='Microphone off') {

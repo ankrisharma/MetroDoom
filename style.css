@@ -189,3 +189,8 @@ button.meter-stage{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
 
 @media(max-height:500px){.sample-editor h2,.sample-editor p{margin:0 0 3px}.sample-workspace{padding-block:4px}#sampleWave{height:36px}}
 @media(max-width:760px) and (orientation:landscape){.sample-workspace{grid-template: minmax(0,1fr) / minmax(0,1fr) minmax(0,1fr)}}
+
+.pitch-wave{overflow:hidden}
+#pitchWave.idle-wave{animation:tuner-idle 3s linear infinite}
+@keyframes tuner-idle{to{transform:translateX(-320px)}}
+@media(prefers-reduced-motion:reduce){#pitchWave.idle-wave{animation:none}}
