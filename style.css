@@ -140,13 +140,13 @@ header nav{flex:1;min-width:0}#browsePresets[aria-expanded=true]{color:var(--acc
 main:has(#sampler:not([hidden])){grid-template-rows:minmax(0,1fr)}
 #sampler{min-height:0;display:flex;flex-direction:column;overflow:auto}
 .sample-bar input{width:12em;background:var(--bg);border:1px solid var(--edge);border-radius:3px}.sample-bar output{color:var(--accent);font:12px var(--mono)}
-.sample-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,.84fr);gap:clamp(12px,2vw,32px);padding:clamp(12px,2vw,32px);flex:1}
-#samplePads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(54px,1fr));gap:6px}
+.sample-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,.84fr);gap:clamp(8px,2vw,32px);padding:clamp(8px,2vmin,24px);flex:1;min-height:0}
+#samplePads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:6px}
 #samplePads button{background:#282e30;border:1px solid #454d4a;border-top:3px solid var(--pad-color);display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;min-width:0;padding:clamp(5px,1vw,14px);touch-action:none;user-select:none}
 #samplePads button[aria-pressed=true]{background:#354037;border-color:var(--pad-color)}#samplePads button.sounding{background:var(--pad-color);color:#121814}#samplePads strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:clamp(12px,1.4vw,20px)}#samplePads kbd{opacity:.75}
-.sample-editor{min-width:0}.sample-editor h2{font-size:18px;margin:0 0 10px}#sampleWave{display:block;width:100%;height:clamp(72px,16vh,160px);background:#1c2221;border:1px solid var(--edge)}.sample-actions{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}.sample-actions button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+.sample-editor{min-width:0;min-height:0;display:flex;flex-direction:column}.sample-editor h2{font-size:18px;margin:0 0 10px}#sampleWave{display:block;width:100%;height:clamp(44px,12vh,144px);background:#1c2221;border:1px solid var(--edge)}.sample-actions{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}.sample-actions button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
 #padControls{padding:9px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:9px;background:transparent}#padControls label{display:grid;gap:2px}#padControls input,#padControls select{width:100%;min-width:0}
-@media(max-width:760px){.sample-workspace{grid-template-columns:1fr}.sample-bar{flex-wrap:wrap}#samplePads{min-height:250px}}
+@media(max-width:760px){.sample-workspace{grid-template-columns:1fr}.sample-bar{flex-wrap:wrap}#samplePads{min-height:0}.sample-workspace{grid-template-rows:minmax(0,.8fr) minmax(0,1.2fr)}}
 
 button.meter-stage{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
 .dancer{display:grid;justify-items:center;width:100%;min-width:0;gap:2px}
@@ -176,10 +176,16 @@ button.meter-stage{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
 #sequencer strong:has(.pad-avatar) i{height:100%;display:flex;align-items:center}
 #sequencer .pad-avatar{width:clamp(20px,4vw,46px);height:100%;max-height:46px}
 
-.avatar-drop-source{display:grid;justify-items:center;margin-inline:10px}
-.clip-flow{width:100%;height:clamp(160px,min(49vw,32vh),320px);display:block;overflow:visible;pointer-events:none}
+.sample-editor p{margin:2px 0 8px}
+.sample-editor:has(#waveEditor:not([hidden]))>p{display:none}
+#waveEditor{min-height:0;flex:1;display:flex;flex-direction:column}
+.avatar-drop-source{display:grid;justify-items:center;grid-template-rows:minmax(0,1fr) auto;flex:1;min-height:0;container-type:size;margin-inline:10px}
+.clip-flow{width:100%;height:100%;min-height:0;display:block;overflow:visible;pointer-events:none}
 .flow-current{animation:clip-feed 1.35s linear infinite}
 #sampleClip{padding:0;background:transparent;border:0}
-#sampleClip .pad-avatar{display:block;width:clamp(100px,17vh,160px);height:auto}
+#sampleClip .pad-avatar{display:block;width:min(160px,100cqw,44cqh);height:auto}
 @keyframes clip-feed{to{transform:translateY(32px)}}
 @media(prefers-reduced-motion:reduce){.flow-current{animation:none;opacity:.35}}
+
+@media(max-height:500px){.sample-editor h2,.sample-editor p{margin:0 0 3px}.sample-workspace{padding-block:4px}#sampleWave{height:36px}}
+@media(max-width:760px) and (orientation:landscape){.sample-workspace{grid-template: minmax(0,1fr) / minmax(0,1fr) minmax(0,1fr)}}
