@@ -164,6 +164,10 @@ async function toggle() {
   if(drumMode && token===generation) {
     try { await loadDrumKit(); }
     catch {
+      if(token===generation){
+        toggle();
+        el('play').title='Kit unavailable. Press play to retry.';
+      }
       return;
     }
   }
