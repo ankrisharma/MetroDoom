@@ -81,7 +81,9 @@
     }
     clip.disabled=!draft;
     clip.setAttribute('aria-pressed',armed);
-    clip.textContent=draft?(el('clipTag').value.trim()||'Clip')+' · '+((draft.end-draft.start)*audio.duration/100).toFixed(2)+' s':'Selected clip';
+    const clipName=draft?(el('clipTag').value.trim()||'Clip')+' ('+((draft.end-draft.start)*audio.duration/100).toFixed(2)+' s)':'clip';
+    clip.title=armed?'Tap a pad to assign '+clipName:'Drag '+clipName+' onto a pad, or tap to assign';
+    clip.setAttribute('aria-label',clip.title);
     buttons.forEach((button,i)=>{
       button.lastElementChild.textContent=pads[i].name || 'Empty';
       button.disabled=busy || recording;
